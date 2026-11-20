@@ -1,0 +1,59 @@
+classDiagram
+direction TB
+class QMainWindow
+class QGraphicsPixmapItem
+class Juego
+class Pantalla {
+  <<abstract>>
+}
+class Escena
+class Nivel
+class NivelMedellin
+class NivelLateral
+class NivelCiudadPerdida
+class Entidad
+class Personaje
+class Efecto
+class Portal
+class Proyectil
+class Manzana
+class ObjetoPendular
+class AnomaliaTemporal
+class Relojero
+class Twilight
+class Patrullero
+class ManeIac
+class Applejack
+class MovimientoParabolico
+class MovimientoPendular
+class MovimientoCircular
+class MemoriaRelojero {
+  <<struct>>
+}
+QMainWindow <|-- Juego
+QGraphicsPixmapItem <|-- Entidad
+Pantalla <|-- Escena
+Pantalla <|-- Nivel
+Nivel <|-- NivelMedellin
+Nivel <|-- NivelLateral
+NivelLateral <|-- NivelCiudadPerdida
+Entidad <|-- Personaje
+Entidad <|-- Efecto
+Entidad <|-- Portal
+Entidad <|-- Proyectil
+Entidad <|-- Manzana
+Entidad <|-- ObjetoPendular
+Entidad <|-- AnomaliaTemporal
+Personaje <|-- Relojero
+Personaje <|-- Twilight
+Personaje <|-- Patrullero
+Personaje <|-- ManeIac
+Personaje <|-- Applejack
+Juego *-- Pantalla : actual
+Juego *-- MemoriaRelojero : memoria
+Relojero o-- MemoriaRelojero
+Nivel ..> Entidad : usa
+Manzana *-- MovimientoParabolico
+Applejack *-- MovimientoParabolico
+ObjetoPendular *-- MovimientoPendular
+AnomaliaTemporal *-- MovimientoCircular
