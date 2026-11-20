@@ -1,0 +1,399 @@
+classDiagram
+direction TB
+class QGraphicsView
+class QMainWindow
+class QTimer
+class QGraphicsScene
+class QGraphicsPixmapItem
+class Juego {
+  -Ui::MainWindow ui
+  -QLabel* estado
+  -QTimer* temporizador
+  -Sonido* sonido
+  -Configuracion config
+  -MemoriaRelojero memoria
+  -int paso
+  -Pantalla* actual
+  -int opcionMenu
+  +getVista() QGraphicsView*
+  +getSonido() Sonido*
+  +getConfig() const Configuracion&
+  +setDificultad(int)
+  #keyPressEvent(QKeyEvent*)
+  #keyReleaseEvent(QKeyEvent*)
+  -cicloDelJuego()
+  -irAPaso(int)
+  -mostrarMenu(QWidget*, int)
+  -teclaMenu(int)
+}
+class Sonido {
+  -QMediaPlayer* reproductorMusica
+  -QAudioOutput* salidaMusica
+  -map~QString,QSoundEffect*~ efectos
+  -QString musicaActual
+  +musica(QString)
+  +efecto(QString)
+}
+class Configuracion {
+  <<struct>>
+  +int dificultad
+  +double tiempoPortal
+  +double multObjetos
+  +double esperaTeleport
+  +double congelamiento
+  +int anomaliasPorPrueba
+  +double velocidadAnomalias
+  +double esperaProyectil
+  +bool proyectilDoble
+  +double errorPunteria
+  +double rapidezProyectil
+  +double alfa
+  +double intervaloRocas
+  +int henchponies
+  +double velocidadEnemigos
+  +double velocidadTrampas
+  +double velocidadPlataformas
+  +int totems
+}
+class ErrorJuego {
+  -QString mensaje
+  +getMensaje() QString
+}
+class Pantalla {
+  <<abstract>>
+  #Juego* juego
+  #QGraphicsScene* escena
+  #map~int,bool~ teclas
+  #bool terminada
+  #int resultado
+  +getEscena() QGraphicsScene*
+  +actualizar(double) = 0
+  +teclaPresionada(int)
+  +teclaSoltada(int)
+  +estaTerminada() bool
+  +getResultado() int
+  #estaPresionada(int) bool
+  #terminar(int)
+  #agregarTexto(QString, QFont, QColor, ...)
+  #agregarMarco(QString, double, double)
+  #agregarFondo(QString)
+}
+class Escena {
+  -DatosEscena datos
+  -vector~Figura*~ figuras
+  -int linea
+  -QGraphicsTextItem* textoNombre
+  -QGraphicsTextItem* textoDialogo
+  +actualizar(double)
+  +teclaPresionada(int)
+  -empezarLinea()
+}
+class Nivel {
+  #Configuracion config
+  #QRectF camara
+  #double tiempoJuego
+  #int golpesAlJugador
+  #int golpesAlRelojero
+  -int estado
+  -vector~Efecto*~ efectos
+  -vector~QGraphicsTextItem*~ lineasPanel
+  -QGraphicsPixmapItem* cursorPausa
+  +teclaPresionada(int)
+  +enCurso() bool
+  +borrarInactivas(vector~T*~&)
+  #empezarCuadro(double) bool
+  #terminarCuadro(double)
+  #agregarEntidad(Entidad*)
+  #moverCamara(QPointF)
+  #verMapaCompleto()
+  #mostrarMensaje(QString, double)
+  #ganar()
+  #perder(QString)
+  #azar(double, double) double
+}
+class NivelMedellin {
+  -Twilight* twilight
+  -Relojero* relojero
+  -Portal* portal
+  -vector~Techo*~ techos
+  -vector~Prueba*~ pruebas
+  -vector~Proyectil*~ granadas
+  -vector~int~ porAnalizar
+  -double tiempoRestante
+  +actualizar(double)
+  +teclaPresionada(int)
+  -moverTwilight(double)
+  -teletransportar(QPointF)
+  -terminarAnalisis()
+  -revisarColisiones(double)
+  -lanzarGranada(QPointF)
+  -actualizarRelojero(double)
+  -ejecutarAccion(Accion)
+}
+class NivelLateral {
+  #vector~Plataforma*~ plataformas
+  #vector~ObjetoFijo*~ solidos
+  #double gravedad
+  #agregarPlataforma(double, double, double, double, QString, ...) Plataforma*
+  #chocaConAlgo(QRectF) bool
+  #moverConGravedad(Entidad*, MovimientoParabolico&, double, Plataforma*&) bool
+}
+class NivelCiudadPerdida {
+  -Applejack* aj
+  -Relojero* relojero
+  -ManeIac* maneiac
+  -vector~Liana*~ lianas
+  -vector~TrampaColgante*~ trampas
+  -vector~Patrullero*~ secuaces
+  -vector~Manzana*~ tiros
+  -vector~ObjetoFijo*~ totems
+  -bool faseJefe
+  +actualizar(double)
+  +teclaPresionada(int)
+  -moverApplejack(double)
+  -lanzarManzana()
+  -actualizarRelojero(double)
+  -ejecutarAccion(Accion)
+  -empezarJefe()
+}
+class Entidad {
+  #bool activa
+  #QGraphicsRectItem* caja
+  #map~QString,Animacion~ animaciones
+  #Animacion* actual
+  #double altura
+  +estaActiva() bool
+  +desactivar()
+  +colisionaCon(const Entidad*) bool
+  +agregarAnimacion(QString, QString, bool, double)
+  +ponerAnimacion(QString)
+  +avanzarAnimacion(double)
+  +mirarHacia(bool)
+  +setAltura(double)
+}
+class Figura {
+  +bool animando
+  +actualizar(double)
+}
+class Personaje {
+  #int vida
+  #int vidaMax
+  #double rapidez
+  #QPointF velocidad
+  #double invulnerable
+  +recibirDanio(int)
+  +curar(int)
+  +estaVivo() bool
+}
+class Efecto {
+  -double duracion
+  -double tiempo
+  +actualizar(double)
+}
+class Portal {
+  +setListo(bool)
+}
+class Item
+class Prueba {
+  -int indice
+  +getIndice() int
+}
+class Techo {
+  -double ancho
+  -double alto
+  +getRect() QRectF
+}
+class Plataforma {
+  -double ancho
+  -double alto
+  -TipoPlataforma tipo
+  -bool solida
+  +actualizar(double)
+  +esSolida() bool
+  +pisar()
+  +getRect() QRectF
+}
+class ObjetoFijo {
+  -bool encendido
+  -int golpes
+  +actualizar(double)
+  +encender()
+  +golpear() bool
+}
+class Proyectil {
+  -double vx
+  -double vy
+  -double tiempoVida
+  +actualizar(double)
+}
+class Manzana {
+  -MovimientoParabolico trayectoria
+  -double tiempoVida
+  +actualizar(double)
+}
+class AnomaliaTemporal {
+  -MovimientoCircular giro
+  -double espera
+  +actualizar(double)
+  +empujeTangente() QPointF
+}
+class ObjetoPendular {
+  #MovimientoPendular pendulo
+  #QGraphicsLineItem* cuerda
+  +actualizar(double)
+  +getPendulo() MovimientoPendular*
+}
+class Liana
+class TrampaColgante {
+  -double velocidad
+  +actualizar(double)
+  +acelerar()
+}
+class Relojero {
+  -MemoriaRelojero* memoria
+  -double alfa
+  -double esperas[5]
+  -Accion accion
+  -Situacion situacionAntes
+  +pensar(double, DatosNivel) bool
+  +getAccion() Accion
+  +teletransportar(QPointF)
+  +debeEscapar(QPointF) bool
+  -percibir(DatosNivel) Situacion
+  -decidir(Situacion, DatosNivel) Accion
+  -aprender(DatosNivel)
+}
+class Twilight {
+  +double magia
+  +double congelada
+  -double teleport
+  -double vz
+  +actualizar(double)
+  +saltar()
+  +teletransportar(QPointF)
+  +congelar(double) bool
+}
+class Patrullero {
+  -double xMinimo
+  -double xMaximo
+  +actualizar(double)
+}
+class ManeIac {
+  -double esperaLanzar
+  +actualizar(double)
+  +recibirDanio(int)
+  +quiereLanzar() bool
+}
+class Applejack {
+  +MovimientoParabolico movimiento
+  +bool enSuelo
+  -MovimientoPendular* colgadoDe
+  -MovimientoPendular* lazo
+  +actualizar(double)
+  +colgarse(MovimientoPendular*)
+  +lanzarLazo(QPointF, bool)
+  +soltarse()
+}
+class MovimientoParabolico {
+  -double x
+  -double y
+  -double vx
+  -double vy
+  -double g
+  +lanzar(QPointF, double, double)
+  +actualizar(double)
+  +posicion() QPointF
+}
+class MovimientoCircular {
+  -QPointF centro
+  -double radio
+  -double omega
+  -double angulo
+  +actualizar(double)
+  +posicion() QPointF
+}
+class MovimientoPendular {
+  -QPointF pivote
+  -double longitud
+  -double amplitud
+  -double omega
+  -double fase
+  -double rapidez
+  +actualizar(double)
+  +posicion() QPointF
+  +setRapidez(double)
+}
+class MemoriaRelojero {
+  <<struct>>
+  +double tablaQ[5][5]
+  +double epsilon
+}
+class DatosNivel {
+  <<struct>>
+  +QPointF posJugador
+  +bool jugadorEnAire
+  +bool relojeroEnBorde
+  +int golpesAlJugador
+  +int golpesAlRelojero
+  +int progresoJugador
+  +bool disponible[5]
+}
+class Situacion {
+  <<enum>>
+  LEJOS
+  MEDIA
+  CERCA
+  ACORRALADO
+  JUGADOR_AEREO
+}
+class Accion {
+  <<enum>>
+  HUIR
+  PROYECTIL
+  OBSTACULO
+  TELETRANSPORTE
+  OBSERVAR
+}
+QMainWindow <|-- Juego
+QGraphicsPixmapItem <|-- Entidad
+Pantalla <|-- Nivel
+Pantalla <|-- Escena
+Nivel <|-- NivelMedellin
+Nivel <|-- NivelLateral
+NivelLateral <|-- NivelCiudadPerdida
+Entidad <|-- Figura
+Entidad <|-- Personaje
+Entidad <|-- Efecto
+Entidad <|-- Portal
+Entidad <|-- Item
+Entidad <|-- Prueba
+Entidad <|-- Techo
+Entidad <|-- Plataforma
+Entidad <|-- ObjetoFijo
+Entidad <|-- Proyectil
+Entidad <|-- Manzana
+Entidad <|-- AnomaliaTemporal
+Entidad <|-- ObjetoPendular
+Personaje <|-- Relojero
+Personaje <|-- Twilight
+Personaje <|-- Patrullero
+Personaje <|-- ManeIac
+Personaje <|-- Applejack
+ObjetoPendular <|-- Liana
+ObjetoPendular <|-- TrampaColgante
+Juego *-- QGraphicsView
+Juego *-- QTimer
+Juego *-- Pantalla : actual
+Pantalla *-- QGraphicsScene
+Juego *-- Sonido
+Juego *-- Configuracion
+Nivel *-- Configuracion
+Escena *-- Figura
+Manzana *-- MovimientoParabolico
+AnomaliaTemporal *-- MovimientoCircular
+Applejack *-- MovimientoParabolico : movimiento
+ObjetoPendular *-- MovimientoPendular
+Applejack *-- MovimientoPendular : lazo
+Juego *-- MemoriaRelojero : memoria
+Relojero o-- MemoriaRelojero
+Relojero ..> DatosNivel
