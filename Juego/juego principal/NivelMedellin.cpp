@@ -12,6 +12,7 @@
 #include "Estilo.h"
 #include <QRandomGenerator>
 #include <QtMath>
+#include <algorithm>
 
 const double ANCHO_MEDELLIN = 3072;
 const double ALTO_MEDELLIN = 2048;
@@ -46,7 +47,8 @@ static double largo(QPointF v)
 
 NivelMedellin::NivelMedellin(Juego* juego, MemoriaRelojero* memoria)
     : Nivel(juego, ANCHO_MEDELLIN, ALTO_MEDELLIN), twilight(nullptr), relojero(nullptr), portal(nullptr), recogidas(0),
-      analizadas(0), tiempoRestante(0), entroPortal(false), granadaPendiente(0), tiempoFlecha(0), tiempoAyuda(9)
+      analizadas(0), tiempoRestante(0), entroPortal(false), granadaPendiente(0), tiempoFlecha(0), tiempoAyuda(9),
+      hudSegundos(-1), hudRecogidas(-1), hudPorAnalizar(-1)
 {
     cargar(memoria);
 }
@@ -81,14 +83,6 @@ void NivelMedellin::cargar(MemoriaRelojero* memoria)
         agregarEntidad(obstaculo);
         obstaculos.push_back(obstaculo);
     }
-    struct Adorno { const char* imagen; double x, y, tamano; };
-    Adorno adornos[] = {
-        { "macetas", 400, 1180, 60 }, { "caneca", 2700, 1420, 40 }, { "ladrillos", 820, 1420, 50 },
-        { "satelite", 2420, 600, 55 }, { "matera", 1150, 1480, 40 }, { "ropa", 1700, 1900, 80 }
-    };
-    for (const Adorno& a : adornos) {
-        agregarEntidad(new ObjetoFijo(OBJ_DECORADO, a.imagen, QPointF(a.x, a.y), a.tamano, a.tamano));
-    }
 
     QPointF posicionesPruebas[] = { QPointF(720, 1300), QPointF(1720, 1820), QPointF(1745, 240), QPointF(2850, 1780) };
     for (int i = 0; i < 4; i++) {
@@ -106,7 +100,7 @@ void NivelMedellin::cargar(MemoriaRelojero* memoria)
         cristales.push_back(cristal);
     }
 
-    portal = new Portal(QPointF(2840, 280), 120, 8);
+    portal = new Portal(QPointF(2840, 280));
     agregarEntidad(portal);
 
     for (int i = 0; i < 4; i++) {
@@ -168,7 +162,6 @@ void NivelMedellin::teclaPresionada(int tecla)
     if (tecla == Qt::Key_Space) {
         if (!twilight->estaEnElAire() && twilight->congelada <= 0) {
             twilight->saltar();
-            juego->getSonido()->efecto("salto");
         }
     } else if (tecla == Qt::Key_E) {
         if (twilight->puedeTeletransportarse()) {
@@ -204,9 +197,6 @@ void NivelMedellin::teletransportar(QPointF direccion)
         return;
     }
     twilight->terminarTeletransporte();
-    juego->getSonido()->efecto("teleport");
-    crearEfecto("efecto_teleport", antes + QPointF(0, -40), 90, 0.45, 1.4);
-    crearEfecto("efecto_teleport", destino + QPointF(0, -40), 90, 0.45, 1.4);
 }
 
 bool NivelMedellin::sobreTecho(Entidad* entidad) const
@@ -281,7 +271,6 @@ void NivelMedellin::moverTwilight(double dt)
         return;
     }
     if (!sobreTecho(twilight)) {
-        crearEfecto("efecto_polvo", twilight->pos(), 90, 0.5, 1.8);
         twilight->setVida(twilight->getVida() - 1);
         twilight->hacerInvulnerable(1.5);
         twilight->setPos(ultimoSeguro);
@@ -294,6 +283,7 @@ void NivelMedellin::moverTwilight(double dt)
     for (Techo* techo : techos) {
         if (techo->getRect().adjusted(45, 45, -45, -15).contains(twilight->pos())) {
             ultimoSeguro = twilight->pos();
+            break;
         }
     }
 }
@@ -320,7 +310,6 @@ void NivelMedellin::revisarColisiones(double dt)
             recogidas++;
             porAnalizar.push_back(i);
             prueba->setVisible(false);
-            crearEfecto("efecto_brillo", prueba->pos() + QPointF(0, -30), 70, 0.6, 2.0);
             juego->getSonido()->efecto("recoger");
             mostrarMensaje("Prueba recogida: " + nombrePrueba(i) + "  (Q para analizarla)", 3);
             for (AnomaliaDePrueba& registro : anomalias) {
@@ -336,11 +325,20 @@ void NivelMedellin::revisarColisiones(double dt)
         }
     }
 
+    // Las anomalias de las pruebas ya recogidas se borran: antes se seguian moviendo invisibles en cada cuadro
+    auto fin = std::remove_if(anomalias.begin(), anomalias.end(), [](const AnomaliaDePrueba& registro) {
+        if (registro.anomalia->estaActiva()) {
+            return false;
+        }
+        delete registro.anomalia;
+        return true;
+    });
+    anomalias.erase(fin, anomalias.end());
+
     for (Item* cristal : cristales) {
         if (cristal->estaActiva() && enElPiso && twilight->colisionaCon(cristal)) {
             twilight->magia = qMin(100.0, twilight->magia + 40);
             cristal->desactivar();
-            crearEfecto("efecto_brillo", cristal->pos() + QPointF(0, -25), 55, 0.5, 2.0);
             juego->getSonido()->efecto("recoger");
         }
     }
@@ -450,7 +448,6 @@ void NivelMedellin::ejecutarAccion(Accion accion)
     } else if (accion == PROYECTIL) {
         relojero->lanzarHechizo();
         lanzarGranada(twilight->pos());
-        juego->getSonido()->efecto("salto");
         if (config.proyectilDoble) {
             granadaPendiente = 0.35;
             objetivoPendiente = twilight->pos() + QPointF(azar(-70, 70), azar(-70, 70));
@@ -478,10 +475,7 @@ void NivelMedellin::ejecutarAccion(Accion accion)
             QPointF destino(azar(d.x + 30, d.x + d.ancho - 30), azar(d.y + 40, d.y + d.alto - 20));
             double distancia = largo(destino - twilight->pos());
             if (distancia > 350 && distancia < 700 && posicionValidaRelojero(destino)) {
-                crearEfecto("efecto_teleport", relojero->pos() + QPointF(0, -40), 90, 0.45, 1.4);
                 relojero->teletransportar(destino);
-                crearEfecto("efecto_teleport", destino + QPointF(0, -40), 90, 0.45, 1.4);
-                juego->getSonido()->efecto("teleport");
                 break;
             }
         }
@@ -525,13 +519,6 @@ void NivelMedellin::actualizar(double dt)
         }
         moverTwilight(dt);
         twilight->actualizar(dt);
-        portal->actualizar(dt);
-        for (Prueba* prueba : pruebas) {
-            prueba->actualizar(dt);
-        }
-        for (Item* cristal : cristales) {
-            cristal->actualizar(dt);
-        }
         for (AnomaliaDePrueba& registro : anomalias) {
             registro.anomalia->actualizar(dt);
         }
@@ -556,9 +543,20 @@ void NivelMedellin::actualizarHud()
 {
     mostrarCorazones(twilight->getVida());
     barraMagia->setRect(0, 0, 230 * twilight->magia / 100.0, 12);
+    // Los textos solo se arman de nuevo cuando cambia el numero (el reloj cambia una vez por segundo, no 60)
     int segundos = qMax(0, int(tiempoRestante));
-    textoTiempo->setTexto(QString::number(segundos / 60) + ":" + QString("%1").arg(segundos % 60, 2, 10, QChar('0')));
-    textoTiempo->setColor(tiempoRestante < 25 ? QColor(255, 80, 80) : QColor(Qt::white));
-    textoPruebas->setTexto("Pruebas " + QString::number(recogidas) + "/4");
-    textoAnalizar->setTexto(porAnalizar.empty() ? "" : "Q: " + QString::number(porAnalizar.size()) + " por analizar");
+    if (segundos != hudSegundos) {
+        hudSegundos = segundos;
+        textoTiempo->setTexto(QString::number(segundos / 60) + ":" + QString("%1").arg(segundos % 60, 2, 10, QChar('0')));
+        textoTiempo->setColor(tiempoRestante < 25 ? QColor(255, 80, 80) : QColor(Qt::white));
+    }
+    if (recogidas != hudRecogidas) {
+        hudRecogidas = recogidas;
+        textoPruebas->setTexto("Pruebas " + QString::number(recogidas) + "/4");
+    }
+    int pendientes = int(porAnalizar.size());
+    if (pendientes != hudPorAnalizar) {
+        hudPorAnalizar = pendientes;
+        textoAnalizar->setTexto(pendientes == 0 ? "" : "Q: " + QString::number(pendientes) + " por analizar");
+    }
 }
