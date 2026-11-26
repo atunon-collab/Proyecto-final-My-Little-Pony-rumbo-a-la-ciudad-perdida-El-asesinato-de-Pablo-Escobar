@@ -2,7 +2,7 @@
 #include "Recursos.h"
 #include <QPen>
 #include <QBrush>
-#include <QtMath>
+#include <cmath>
 
 Plataforma::Plataforma(double x, double y, double ancho, double alto, const QString& textura, TipoPlataforma tipo, double fase, double velocidad)
     : ancho(ancho), alto(alto), tipo(tipo), tiempo(0), solida(true), pisada(false), tiempoCaida(0), fase(fase),
@@ -18,8 +18,7 @@ Plataforma::Plataforma(double x, double y, double ancho, double alto, const QStr
         double borde = textura == "plat_piedra" ? 0.2 : 0.05;
         double total = alto / (1 - borde);
         double sobresale = total - alto;
-        QPixmap franja = cargarImagen(":/fondos/" + textura + ".png");
-        QBrush brocha(franja.scaledToHeight(int(total + 0.5), Qt::SmoothTransformation));
+        QBrush brocha(cargarImagenAlto(":/fondos/" + textura + ".png", int(total + 0.5)));
         brocha.setTransform(QTransform::fromTranslate(0, -sobresale));
         superficie->setRect(0, -sobresale, ancho, total);
         superficie->setBrush(brocha);
@@ -64,10 +63,8 @@ void Plataforma::actualizar(double dt)
         }
     } else if (tipo == PLAT_ECO) {
         double ciclo = 4.0 / velocidad;
-        double momento = tiempo + fase;
-        while (momento >= ciclo) {
-            momento -= ciclo;
-        }
+        // fmod da el resto en un solo paso; el bucle anterior daba mas vueltas cuanto mas se jugaba
+        double momento = std::fmod(tiempo + fase, ciclo);
         double visible = 2.5 / velocidad;
         solida = momento < visible;
         if (!solida) {
@@ -97,7 +94,7 @@ Techo::Techo(double x, double y, double ancho, double alto, const QString& image
 }
 
 Item::Item(TipoItem tipo, QPointF posicion, bool cenital)
-    : tipo(tipo), tiempo(0)
+    : tipo(tipo)
 {
     QString archivo = tipo == ITEM_CRISTAL ? "cristal" : "manzana";
     ponerImagen(cargarImagen(":/objetos/" + archivo + ".png", 38, 38), true);
@@ -106,30 +103,19 @@ Item::Item(TipoItem tipo, QPointF posicion, bool cenital)
         crearSombra(28);
     }
     setPos(posicion);
+    setAltura(5);
     setZValue(15);
 }
 
-void Item::actualizar(double dt)
-{
-    tiempo += dt;
-    setAltura(5 + 5 * qSin(tiempo * 4));
-}
-
 Prueba::Prueba(int indice, const QString& imagen, QPointF posicion)
-    : indice(indice), tiempo(0)
+    : indice(indice)
 {
     ponerImagen(cargarImagen(":/objetos/" + imagen + ".png", 44, 44), true);
     definirCaja(64, 64, false);
     crearSombra(34);
     setPos(posicion);
+    setAltura(6);
     setZValue(15);
-}
-
-void Prueba::actualizar(double dt)
-{
-    tiempo += dt;
-    setOpacity(0.75 + 0.25 * qSin(tiempo * 5));
-    setAltura(6 + 4 * qSin(tiempo * 3));
 }
 
 ObjetoFijo::ObjetoFijo(TipoObjeto tipo, const QString& imagen, QPointF posicion, double ancho, double alto, bool desdePies)
