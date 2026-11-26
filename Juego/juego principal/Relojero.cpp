@@ -1,14 +1,15 @@
 #include "Relojero.h"
 #include <QRandomGenerator>
 #include <QtMath>
-#include <vector>
 
 const double PERIODO_DECISION = 0.25;
 const double TIEMPO_OBSERVACION = 1.5;
+// Mas cerca que esto el Relojero se teletransporta para que nunca lo toquen
+const double DISTANCIA_ESCAPE = 170;
 
 Relojero::Relojero(MemoriaRelojero* memoria, const Configuracion& config)
     : Personaje(3, 150), memoria(memoria), alfa(config.alfa), reloj(0), observando(0), accion(OBSERVAR),
-      situacionAntes(LEJOS), puntoHuida(0, 0), tiempoHuida(0), tiempoHechizo(0), efectoTeleport(0)
+      situacionAntes(LEJOS), puntoHuida(0, 0), tiempoHuida(0), tiempoHechizo(0), efectoTeleport(0), esperaEscape(0)
 {
     agregarAnimacion("quieto", "relojero_quieto");
     agregarAnimacion("trote", "relojero_trote");
@@ -31,6 +32,9 @@ void Relojero::actualizar(double dt)
     }
     if (tiempoHechizo > 0) {
         tiempoHechizo -= dt;
+    }
+    if (esperaEscape > 0) {
+        esperaEscape -= dt;
     }
     if (efectoTeleport > 0) {
         efectoTeleport -= dt;
@@ -96,22 +100,24 @@ Situacion Relojero::percibir(const DatosNivel& datos) const
 
 Accion Relojero::decidir(Situacion situacion, const DatosNivel& datos)
 {
-    std::vector<Accion> validas;
+    // Arreglo fijo: nunca hay mas de NUM_ACCIONES acciones validas
+    Accion validas[NUM_ACCIONES];
+    int cantidad = 0;
     for (int i = 0; i < NUM_ACCIONES; i++) {
         if (esperas[i] <= 0 && datos.disponible[i]) {
-            validas.push_back(Accion(i));
+            validas[cantidad++] = Accion(i);
         }
     }
-    if (validas.empty()) {
+    if (cantidad == 0) {
         return OBSERVAR;
     }
     if (QRandomGenerator::global()->generateDouble() < memoria->epsilon) {
-        return validas[QRandomGenerator::global()->bounded(int(validas.size()))];
+        return validas[QRandomGenerator::global()->bounded(cantidad)];
     }
     Accion mejor = validas[0];
-    for (Accion a : validas) {
-        if (memoria->tablaQ[situacion][a] > memoria->tablaQ[situacion][mejor]) {
-            mejor = a;
+    for (int i = 1; i < cantidad; i++) {
+        if (memoria->tablaQ[situacion][validas[i]] > memoria->tablaQ[situacion][mejor]) {
+            mejor = validas[i];
         }
     }
     return mejor;
@@ -169,4 +175,10 @@ void Relojero::teletransportar(QPointF destino)
     tiempoHuida = 0;
     velocidad = QPointF(0, 0);
     efectoTeleport = 0.5;
+    esperaEscape = 0.4;
+}
+
+bool Relojero::debeEscapar(QPointF jugador) const
+{
+    return esperaEscape <= 0 && distanciaA(jugador) < DISTANCIA_ESCAPE;
 }
