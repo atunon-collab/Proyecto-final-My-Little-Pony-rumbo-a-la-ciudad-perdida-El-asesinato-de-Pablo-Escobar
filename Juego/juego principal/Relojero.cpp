@@ -4,7 +4,7 @@
 
 const double PERIODO_DECISION = 0.25;
 const double TIEMPO_OBSERVACION = 1.5;
-// Mas cerca que esto el Relojero se teletransporta para que nunca lo toquen
+// Si el jugador esta mas cerca el Relojero se teletransporta
 const double DISTANCIA_ESCAPE = 170;
 
 Relojero::Relojero(MemoriaRelojero* memoria, const Configuracion& config)
@@ -99,7 +99,7 @@ Situacion Relojero::percibir(const DatosNivel& datos) const
 
 Accion Relojero::decidir(Situacion situacion, const DatosNivel& datos)
 {
-    // Arreglo fijo: nunca hay mas de NUM_ACCIONES acciones validas
+    // Nunca hay mas de NUM_ACCIONES acciones validas
     Accion validas[NUM_ACCIONES];
     int cantidad = 0;
     for (int i = 0; i < NUM_ACCIONES; i++) {

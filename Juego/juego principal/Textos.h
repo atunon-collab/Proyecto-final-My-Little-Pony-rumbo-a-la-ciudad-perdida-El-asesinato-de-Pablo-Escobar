@@ -10,7 +10,6 @@ DatosEscena escenaIntro();
 DatosEscena escenaCaptura();
 DatosEscena escenaViajeSierra();
 DatosEscena escenaFinal();
-DatosEscena escenaCreditos(int puntaje);
 
 QString nombrePrueba(int indice);
 QString imagenPrueba(int indice);

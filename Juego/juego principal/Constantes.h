@@ -5,7 +5,7 @@ const int ANCHO_PANTALLA = 1280;
 const int ALTO_PANTALLA = 720;
 const double DT = 1.0 / 60.0;
 
-// Resultados con los que termina una pantalla
+// Como puede terminar una pantalla
 const int RES_NINGUNO = 0;
 const int RES_GANO = 1;
 const int RES_REINTENTAR = 2;

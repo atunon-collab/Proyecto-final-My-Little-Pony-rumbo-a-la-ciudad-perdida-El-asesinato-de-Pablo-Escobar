@@ -1,0 +1,12 @@
+<!DOCTYPE RCC>
+<RCC version="1.0">
+    <qresource prefix="/">
+        <file alias="fondos/titulo.png">../recursos/fondos/titulo.png</file>
+        <file alias="fondos/ui_mensaje.png">../recursos/fondos/ui_mensaje.png</file>
+        <file alias="fondos/ui_menu_chico.png">../recursos/fondos/ui_menu_chico.png</file>
+        <file alias="fondos/ui_menu.png">../recursos/fondos/ui_menu.png</file>
+        <file alias="fondos/ui_controles.png">../recursos/fondos/ui_controles.png</file>
+        <file alias="objetos/titulo_marco.png">../recursos/objetos/titulo_marco.png</file>
+        <file alias="objetos/icono_flecha.png">../recursos/objetos/icono_flecha.png</file>
+    </qresource>
+</RCC>

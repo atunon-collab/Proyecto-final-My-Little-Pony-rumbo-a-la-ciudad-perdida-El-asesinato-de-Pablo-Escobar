@@ -21,7 +21,7 @@ double MovimientoPendular::getAngulo() const
 
 QPointF MovimientoPendular::posicion() const
 {
-    // x = xp + L*sen(angulo), y = yp + L*cos(angulo)
+    // x = xp + L*sen(angulo)  y = yp + L*cos(angulo)
     double angulo = getAngulo();
     return QPointF(pivote.x() + longitud * qSin(angulo), pivote.y() + longitud * qCos(angulo));
 }

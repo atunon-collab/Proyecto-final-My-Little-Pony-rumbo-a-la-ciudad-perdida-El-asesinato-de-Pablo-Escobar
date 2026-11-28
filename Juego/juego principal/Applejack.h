@@ -8,7 +8,7 @@
 
 const double ALTURA_MANOS = 125;
 
-// Applejack, la protagonista de la Ciudad Perdida
+// Applejack es la protagonista de la Ciudad Perdida
 class Applejack : public Personaje
 {
 public:

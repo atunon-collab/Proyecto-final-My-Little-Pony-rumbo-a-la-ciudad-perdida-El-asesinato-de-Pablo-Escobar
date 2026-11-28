@@ -12,7 +12,6 @@
 #include "Estilo.h"
 #include <QRandomGenerator>
 #include <QLineF>
-#include <QtMath>
 #include <algorithm>
 
 const double ANCHO_MEDELLIN = 3072;
@@ -24,22 +23,22 @@ struct DatosTecho
     const char* imagen;
 };
 
+// Medidos sobre el dibujo del mapa sin contar la pared de ladrillo de abajo
 static const DatosTecho TECHOS[] = {
-    { 60, 60, 420, 376, "" },     { 540, 60, 340, 310, "" },    { 66, 524, 294, 396, "" },    { 444, 440, 440, 476, "" },
-    { 1064, 60, 396, 430, "" },   { 1540, 60, 410, 340, "" },   { 1080, 560, 440, 380, "" },  { 1590, 484, 360, 452, "" },
-    { 2120, 60, 460, 360, "" },   { 2660, 60, 360, 420, "" },   { 2120, 500, 340, 440, "" },  { 2540, 560, 480, 380, "" },
-    { 60, 1100, 400, 420, "" },   { 536, 1104, 350, 366, "" },  { 60, 1600, 456, 380, "" },   { 580, 1544, 296, 436, "" },
-    { 1080, 1100, 420, 380, "" }, { 1576, 1106, 434, 438, "" }, { 1064, 1566, 376, 414, "" }, { 1500, 1624, 440, 356, "" },
-    { 2120, 1100, 360, 420, "" }, { 2560, 1100, 460, 360, "" }, { 2124, 1600, 500, 380, "" }, { 2680, 1540, 340, 440, "" },
-    { 200, 900, 56, 220, "puente_v" },  { 1270, 920, 56, 200, "puente_v" },  { 2260, 920, 56, 200, "puente_v" },
-    { 2780, 920, 56, 200, "puente_v" }, { 864, 690, 236, 56, "puente_h" },   { 1930, 660, 210, 56, "puente_h" },
-    { 866, 1240, 234, 56, "puente_h" }, { 1990, 1260, 150, 56, "puente_h" }
+    { 62, 64, 416, 372, "" },     { 540, 58, 334, 302, "" },    { 68, 522, 284, 373, "" },    { 452, 440, 428, 460, "" },
+    { 1060, 66, 400, 428, "" },   { 1526, 60, 410, 335, "" },   { 1060, 556, 448, 344, "" },  { 1582, 494, 360, 426, "" },
+    { 2122, 66, 466, 364, "" },   { 2662, 70, 368, 428, "" },   { 2132, 498, 328, 414, "" },  { 2532, 566, 504, 346, "" },
+    { 62, 1126, 408, 398, "" },   { 534, 1132, 350, 338, "" },  { 60, 1602, 464, 368, "" },   { 574, 1542, 302, 404, "" },
+    { 1068, 1128, 424, 340, "" }, { 1556, 1132, 386, 416, "" }, { 1060, 1574, 374, 398, "" }, { 1498, 1624, 436, 346, "" },
+    { 2128, 1136, 352, 388, "" }, { 2550, 1134, 488, 336, "" }, { 2128, 1610, 502, 360, "" }, { 2696, 1544, 340, 426, "" },
+    { 200, 880, 56, 262, "puente_v" },  { 1270, 885, 56, 258, "puente_v" },  { 2260, 895, 56, 256, "puente_v" },
+    { 2780, 895, 56, 254, "puente_v" }, { 864, 690, 236, 56, "puente_h" },   { 1930, 660, 210, 56, "puente_h" },
+    { 866, 1240, 234, 56, "puente_h" }, { 1926, 1260, 216, 56, "puente_h" }
 };
 
 NivelMedellin::NivelMedellin(Juego* juego, MemoriaRelojero* memoria)
     : Nivel(juego, ANCHO_MEDELLIN, ALTO_MEDELLIN), twilight(nullptr), relojero(nullptr), portal(nullptr), recogidas(0),
-      analizadas(0), tiempoRestante(0), entroPortal(false), granadaPendiente(0), tiempoFlecha(0), tiempoAyuda(9),
-      hudSegundos(-1), hudRecogidas(-1), hudPorAnalizar(-1)
+      tiempoRestante(0), entroPortal(false), granadaPendiente(0), tiempoAyuda(9), hudSegundos(-1), hudRecogidas(-1), hudPorAnalizar(-1)
 {
     cargar(memoria);
 }
@@ -57,28 +56,10 @@ void NivelMedellin::cargar(MemoriaRelojero* memoria)
         techos.push_back(techo);
     }
 
-    zonasResbalosas = { QRectF(500, 520, 300, 280), QRectF(1640, 540, 260, 300), QRectF(600, 1600, 240, 300), QRectF(2180, 1640, 380, 280) };
-    for (const QRectF& zona : zonasResbalosas) {
-        agregarEntidad(new ObjetoFijo(OBJ_DECORADO, "tejas_sueltas", zona.center() + QPointF(-50, -40), 90, 62, false));
-        agregarEntidad(new ObjetoFijo(OBJ_DECORADO, "tejas_sueltas", zona.center() + QPointF(60, 50), 80, 55, false));
-    }
-
-    struct Obstaculo { const char* imagen; double x, y, ancho, alto; };
-    Obstaculo cosas[] = {
-        { "casetica", 170, 1760, 90, 98 }, { "aire", 1420, 1200, 70, 60 }, { "chimenea", 820, 560, 56, 80 },
-        { "tanque", 2400, 1200, 70, 92 }, { "antena", 2500, 150, 60, 100 }, { "casetica", 2960, 680, 90, 98 },
-        { "aire", 1380, 160, 70, 60 }, { "chimenea", 1380, 1660, 56, 80 }, { "tanque", 330, 260, 70, 92 }
-    };
-    for (const Obstaculo& o : cosas) {
-        ObjetoFijo* obstaculo = new ObjetoFijo(OBJ_OBSTACULO, o.imagen, QPointF(o.x, o.y), o.ancho, o.alto);
-        agregarEntidad(obstaculo);
-        obstaculos.push_back(obstaculo);
-    }
-
     bool sustentacion = config.dificultad == SUSTENTACION;
     std::vector<QPointF> posicionesPruebas = { QPointF(720, 1300), QPointF(1720, 1820), QPointF(1745, 240), QPointF(2850, 1780) };
     if (sustentacion) {
-        // Todas en el tejado donde empieza Twilight
+        // Todas quedan en el tejado donde empieza Twilight
         posicionesPruebas = { QPointF(130, 1170), QPointF(390, 1170), QPointF(130, 1460), QPointF(390, 1460) };
     }
     for (int i = 0; i < 4; i++) {
@@ -88,15 +69,7 @@ void NivelMedellin::cargar(MemoriaRelojero* memoria)
         recogida.push_back(false);
     }
 
-    QPointF posicionesCristales[] = { QPointF(240, 760), QPointF(1250, 300), QPointF(2350, 300), QPointF(1250, 1320), QPointF(2330, 1820), QPointF(720, 1820) };
-    int cantidadCristales = qMin(6, qRound(4 * config.multObjetos));
-    for (int i = 0; i < cantidadCristales; i++) {
-        Item* cristal = new Item(ITEM_CRISTAL, posicionesCristales[i], true);
-        agregarEntidad(cristal);
-        cristales.push_back(cristal);
-    }
-
-    // En la sustentacion el portal queda al cruzar el puente, a pocos segundos del inicio
+    // En la sustentacion el portal queda justo despues del puente
     portal = new Portal(sustentacion ? QPointF(1290, 1268) : QPointF(2840, 280));
     agregarEntidad(portal);
 
@@ -129,12 +102,12 @@ void NivelMedellin::cargar(MemoriaRelojero* memoria)
     textoAnalizar = textoHud("", fuenteTexto(21), CREMA, 935, 80);
     textoAyuda = textoHud("WASD moverse   Espacio saltar   E teletransporte   Q analizar   Esc pausa",
                           fuenteTexto(21), QColor(255, 245, 210), 215, 680);
-    flecha = escena->addPixmap(cargarImagen(":/objetos/icono_flecha.png", 56, 40));
-    flecha->setOffset(-28, -20);
-    flecha->setVisible(false);
-    flecha->setZValue(60);
+    // Placa oscura detras de la ayuda que se oculta con el texto
+    QGraphicsPixmapItem* placaAyuda = new QGraphicsPixmapItem(cargarImagen(":/fondos/ui_mensaje.png", 900, 40), textoAyuda);
+    placaAyuda->setFlag(QGraphicsItem::ItemStacksBehindParent);
+    placaAyuda->setPos(textoAyuda->boundingRect().center() - QPointF(450, 20));
     mostrarMensaje("¡Reúne las 4 pruebas y entra al portal antes de que se cierre!", 4);
-    moverCamara(twilight->pos());
+    verMapaCompleto();
 }
 
 void NivelMedellin::crearAnomalia(int indicePrueba)
@@ -184,32 +157,16 @@ void NivelMedellin::teclaPresionada(int tecla)
 
 void NivelMedellin::teletransportar(QPointF direccion)
 {
-    QPointF antes = twilight->pos();
-    QPointF destino = antes + direccion * 160;
+    QPointF destino = twilight->pos() + direccion * 160;
     destino.setX(qBound(20.0, destino.x(), ANCHO_MEDELLIN - 20));
     destino.setY(qBound(40.0, destino.y(), ALTO_MEDELLIN - 20));
-    twilight->setPos(destino);
-    if (chocaObstaculo(twilight)) {
-        twilight->setPos(antes);
-        return;
-    }
-    twilight->terminarTeletransporte();
+    twilight->teletransportar(destino);
 }
 
 bool NivelMedellin::sobreTecho(Entidad* entidad) const
 {
     for (Techo* techo : techos) {
         if (entidad->colisionaCon(techo)) {
-            return true;
-        }
-    }
-    return false;
-}
-
-bool NivelMedellin::chocaObstaculo(Entidad* entidad) const
-{
-    for (ObjetoFijo* obstaculo : obstaculos) {
-        if (entidad->colisionaCon(obstaculo)) {
             return true;
         }
     }
@@ -227,7 +184,7 @@ void NivelMedellin::moverTwilight(double dt)
         direccion *= 0.7071;
     }
 
-    if (twilight->congelada > 0) {
+    if (twilight->congelada > 0 || twilight->estaTeletransportando()) {
         twilight->setVelocidad(QPointF(0, 0));
         return;
     }
@@ -244,25 +201,9 @@ void NivelMedellin::moverTwilight(double dt)
             return;
         }
     }
-
-    double rapidez = twilight->getRapidez();
-    for (const QRectF& zona : zonasResbalosas) {
-        if (zona.contains(twilight->pos())) {
-            rapidez = rapidez / 2;
-        }
-    }
-    QPointF velocidad = direccion * rapidez;
+    QPointF velocidad = direccion * twilight->getRapidez();
     twilight->setVelocidad(velocidad);
-
-    QPointF inicio = twilight->pos();
-    twilight->setX(inicio.x() + velocidad.x() * dt);
-    if (chocaObstaculo(twilight)) {
-        twilight->setX(inicio.x());
-    }
-    twilight->setY(inicio.y() + velocidad.y() * dt);
-    if (chocaObstaculo(twilight)) {
-        twilight->setY(inicio.y());
-    }
+    twilight->setPos(twilight->pos() + velocidad * dt);
 
     if (twilight->estaEnElAire()) {
         return;
@@ -289,9 +230,7 @@ void NivelMedellin::terminarAnalisis()
 {
     int indice = porAnalizar.front();
     porAnalizar.erase(porAnalizar.begin());
-    analizadas++;
     tiempoRestante = qMin(tiempoRestante + 6, config.tiempoPortal);
-    tiempoFlecha = 6;
     juego->getSonido()->efecto("recoger");
     mostrarMensaje(analisisPrueba(indice) + " (+6 s)", 4);
 }
@@ -322,7 +261,7 @@ void NivelMedellin::revisarColisiones(double dt)
         }
     }
 
-    // Las anomalias de las pruebas ya recogidas se borran: antes se seguian moviendo invisibles en cada cuadro
+    // Se borran las anomalias de las pruebas que ya se recogieron
     auto fin = std::remove_if(anomalias.begin(), anomalias.end(), [](const AnomaliaDePrueba& registro) {
         if (registro.anomalia->estaActiva()) {
             return false;
@@ -331,15 +270,6 @@ void NivelMedellin::revisarColisiones(double dt)
         return true;
     });
     anomalias.erase(fin, anomalias.end());
-
-    for (Item* cristal : cristales) {
-        if (cristal->estaActiva() && enElPiso && twilight->colisionaCon(cristal)) {
-            twilight->magia = qMin(100.0, twilight->magia + 40);
-            cristal->desactivar();
-            juego->getSonido()->efecto("recoger");
-        }
-    }
-    borrarInactivas(cristales);
 
     for (AnomaliaDePrueba& registro : anomalias) {
         AnomaliaTemporal* anomalia = registro.anomalia;
@@ -373,11 +303,6 @@ void NivelMedellin::revisarColisiones(double dt)
 
 bool NivelMedellin::posicionValidaRelojero(QPointF posicion) const
 {
-    for (ObjetoFijo* obstaculo : obstaculos) {
-        if (obstaculo->getCaja().contains(posicion)) {
-            return false;
-        }
-    }
     for (Techo* techo : techos) {
         if (techo->getRect().adjusted(15, 15, -15, -15).contains(posicion)) {
             return true;
@@ -488,32 +413,6 @@ void NivelMedellin::teletransportarRelojero()
     }
 }
 
-void NivelMedellin::apuntarFlecha(double dt)
-{
-    QPointF destino;
-    int siguiente = -1;
-    for (int i = 3; i >= 0; i--) {
-        if (!recogida[i]) {
-            siguiente = i;
-        }
-    }
-    if (siguiente >= 0) {
-        destino = pruebas[siguiente]->pos();
-    } else {
-        destino = portal->pos();
-    }
-    if (tiempoFlecha <= 0) {
-        flecha->setVisible(false);
-        return;
-    }
-    tiempoFlecha -= dt;
-    QPointF hacia = destino - twilight->pos();
-    double distancia = qMax(1.0, QLineF(QPointF(), hacia).length());
-    flecha->setPos(twilight->pos() + hacia / distancia * 80 + QPointF(0, -50));
-    flecha->setRotation(qRadiansToDegrees(qAtan2(hacia.y(), hacia.x())));
-    flecha->setVisible(true);
-}
-
 void NivelMedellin::actualizar(double dt)
 {
     if (empezarCuadro(dt)) {
@@ -529,12 +428,10 @@ void NivelMedellin::actualizar(double dt)
         }
         revisarColisiones(dt);
         actualizarRelojero(dt);
-        apuntarFlecha(dt);
-        moverCamara(twilight->pos() + QPointF(0, -40));
         actualizarHud();
 
         if (entroPortal) {
-            ganar(int(tiempoRestante) * 10 + analizadas * 200);
+            ganar();
         } else if (tiempoRestante <= 0) {
             perder("¡El portal se cerró!");
         } else if (!twilight->estaVivo()) {
@@ -548,21 +445,21 @@ void NivelMedellin::actualizarHud()
 {
     mostrarCorazones(twilight->getVida());
     barraMagia->setRect(0, 0, 230 * twilight->magia / 100.0, 12);
-    // Los textos solo se arman de nuevo cuando cambia el numero (el reloj cambia una vez por segundo, no 60)
+    // Los textos solo se cambian cuando cambia el numero
     int segundos = qMax(0, int(tiempoRestante));
     if (segundos != hudSegundos) {
         hudSegundos = segundos;
-        textoTiempo->setTexto(QString::number(segundos / 60) + ":" + QString("%1").arg(segundos % 60, 2, 10, QChar('0')));
-        // En partidas cortas (Sustentacion) el rojo solo avisa el ultimo cuarto del tiempo
-        textoTiempo->setColor(tiempoRestante < qMin(25.0, config.tiempoPortal / 4) ? QColor(255, 80, 80) : QColor(Qt::white));
+        textoTiempo->setPlainText(QString::number(segundos / 60) + ":" + QString("%1").arg(segundos % 60, 2, 10, QChar('0')));
+        // En partidas cortas el rojo sale solo en el ultimo cuarto del tiempo
+        textoTiempo->setDefaultTextColor(tiempoRestante < qMin(25.0, config.tiempoPortal / 4) ? QColor(255, 80, 80) : QColor(Qt::white));
     }
     if (recogidas != hudRecogidas) {
         hudRecogidas = recogidas;
-        textoPruebas->setTexto("Pruebas " + QString::number(recogidas) + "/4");
+        textoPruebas->setPlainText("Pruebas " + QString::number(recogidas) + "/4");
     }
     int pendientes = int(porAnalizar.size());
     if (pendientes != hudPorAnalizar) {
         hudPorAnalizar = pendientes;
-        textoAnalizar->setTexto(pendientes == 0 ? "" : "Q: " + QString::number(pendientes) + " por analizar");
+        textoAnalizar->setPlainText(pendientes == 0 ? "" : "Q: " + QString::number(pendientes) + " por analizar");
     }
 }

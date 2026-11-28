@@ -3,7 +3,6 @@
 
 #include <QGraphicsPixmapItem>
 #include <QGraphicsRectItem>
-#include <QGraphicsEllipseItem>
 #include <QString>
 #include <map>
 #include <vector>
@@ -17,7 +16,7 @@ struct Animacion
     bool repetir;
 };
 
-// Todo lo que existe dentro de un nivel: se dibuja con una animacion y choca usando una caja invisible
+// Todo lo que hay en un nivel se dibuja con una animacion y choca con una caja invisible
 class Entidad : public QGraphicsPixmapItem
 {
 public:
@@ -40,7 +39,6 @@ public:
 
     void setAltura(double z);
     double getAltura() const { return altura; }
-    void crearSombra(double ancho);
 
 protected:
     bool activa;

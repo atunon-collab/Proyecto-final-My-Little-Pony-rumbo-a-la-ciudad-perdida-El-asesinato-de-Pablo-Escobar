@@ -20,7 +20,7 @@ struct DatosNivel
     bool disponible[NUM_ACCIONES];
 };
 
-// Lo que aprende el Relojero (lo guarda Juego)
+// Lo que aprende el Relojero y lo guarda Juego
 struct MemoriaRelojero
 {
     double tablaQ[NUM_SITUACIONES][NUM_ACCIONES];

@@ -3,7 +3,7 @@
 
 #include <QPointF>
 
-// Tiro parabolico (y crece hacia abajo)
+// Tiro parabolico donde y crece hacia abajo
 class MovimientoParabolico
 {
 public:

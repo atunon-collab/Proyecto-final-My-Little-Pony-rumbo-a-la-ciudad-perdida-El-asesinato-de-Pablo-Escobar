@@ -3,7 +3,7 @@
 
 #include "Entidad.h"
 
-// Efecto visual corto (golpe o explosion) que crece, se desvanece y desaparece
+// Efecto corto de golpe o explosion que crece y se va borrando
 class Efecto : public Entidad
 {
 public:

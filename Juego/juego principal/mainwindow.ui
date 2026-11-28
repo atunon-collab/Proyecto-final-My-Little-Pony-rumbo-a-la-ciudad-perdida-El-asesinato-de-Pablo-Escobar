@@ -1,0 +1,430 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>MainWindow</class>
+ <widget class="QMainWindow" name="MainWindow">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>1280</width>
+    <height>759</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Rumbo a la Ciudad Perdida: El Asesinato de Pablo Escobar</string>
+  </property>
+  <widget class="QStackedWidget" name="paginas">
+   <property name="minimumSize">
+    <size>
+     <width>1280</width>
+     <height>720</height>
+    </size>
+   </property>
+   <property name="maximumSize">
+    <size>
+     <width>1280</width>
+     <height>720</height>
+    </size>
+   </property>
+   <widget class="QWidget" name="paginaMenu">
+    <property name="styleSheet">
+     <string notr="true">#menuPrincipal, #menuDificultad, #menuControles { border-image: url(:/fondos/titulo.png); }
+QLabel { font-family: &quot;Pixelify Sans&quot;; }</string>
+    </property>
+    <widget class="QStackedWidget" name="menus">
+     <property name="geometry">
+      <rect>
+       <x>0</x>
+       <y>0</y>
+       <width>1280</width>
+       <height>720</height>
+      </rect>
+     </property>
+     <widget class="QWidget" name="menuPrincipal">
+      <widget class="QLabel" name="panelPrincipal">
+       <property name="geometry">
+        <rect>
+         <x>390</x>
+         <y>330</y>
+         <width>500</width>
+         <height>240</height>
+        </rect>
+       </property>
+       <property name="pixmap">
+        <pixmap resource="menu.qrc">:/fondos/ui_menu_chico.png</pixmap>
+       </property>
+       <property name="scaledContents">
+        <bool>true</bool>
+       </property>
+      </widget>
+      <widget class="QLabel" name="opcionNueva">
+       <property name="geometry">
+        <rect>
+         <x>0</x>
+         <y>379</y>
+         <width>1280</width>
+         <height>44</height>
+        </rect>
+       </property>
+       <property name="styleSheet">
+        <string notr="true">font-size: 30px; color: white;</string>
+       </property>
+       <property name="text">
+        <string>Nueva partida</string>
+       </property>
+       <property name="alignment">
+        <set>Qt::AlignmentFlag::AlignHCenter|Qt::AlignmentFlag::AlignTop</set>
+       </property>
+      </widget>
+      <widget class="QLabel" name="opcionControles">
+       <property name="geometry">
+        <rect>
+         <x>0</x>
+         <y>433</y>
+         <width>1280</width>
+         <height>44</height>
+        </rect>
+       </property>
+       <property name="styleSheet">
+        <string notr="true">font-size: 30px; color: white;</string>
+       </property>
+       <property name="text">
+        <string>Controles</string>
+       </property>
+       <property name="alignment">
+        <set>Qt::AlignmentFlag::AlignHCenter|Qt::AlignmentFlag::AlignTop</set>
+       </property>
+      </widget>
+      <widget class="QLabel" name="opcionSalir">
+       <property name="geometry">
+        <rect>
+         <x>0</x>
+         <y>487</y>
+         <width>1280</width>
+         <height>44</height>
+        </rect>
+       </property>
+       <property name="styleSheet">
+        <string notr="true">font-size: 30px; color: white;</string>
+       </property>
+       <property name="text">
+        <string>Salir</string>
+       </property>
+       <property name="alignment">
+        <set>Qt::AlignmentFlag::AlignHCenter|Qt::AlignmentFlag::AlignTop</set>
+       </property>
+      </widget>
+     </widget>
+     <widget class="QWidget" name="menuDificultad">
+      <widget class="QLabel" name="panelDificultad">
+       <property name="geometry">
+        <rect>
+         <x>390</x>
+         <y>310</y>
+         <width>500</width>
+         <height>330</height>
+        </rect>
+       </property>
+       <property name="pixmap">
+        <pixmap resource="menu.qrc">:/fondos/ui_menu.png</pixmap>
+       </property>
+       <property name="scaledContents">
+        <bool>true</bool>
+       </property>
+      </widget>
+      <widget class="QLabel" name="opcionFacil">
+       <property name="geometry">
+        <rect>
+         <x>0</x>
+         <y>368</y>
+         <width>1280</width>
+         <height>44</height>
+        </rect>
+       </property>
+       <property name="styleSheet">
+        <string notr="true">font-size: 30px; color: white;</string>
+       </property>
+       <property name="text">
+        <string>Facil</string>
+       </property>
+       <property name="alignment">
+        <set>Qt::AlignmentFlag::AlignHCenter|Qt::AlignmentFlag::AlignTop</set>
+       </property>
+      </widget>
+      <widget class="QLabel" name="opcionMedio">
+       <property name="geometry">
+        <rect>
+         <x>0</x>
+         <y>410</y>
+         <width>1280</width>
+         <height>44</height>
+        </rect>
+       </property>
+       <property name="styleSheet">
+        <string notr="true">font-size: 30px; color: white;</string>
+       </property>
+       <property name="text">
+        <string>Medio</string>
+       </property>
+       <property name="alignment">
+        <set>Qt::AlignmentFlag::AlignHCenter|Qt::AlignmentFlag::AlignTop</set>
+       </property>
+      </widget>
+      <widget class="QLabel" name="opcionDiscordia">
+       <property name="geometry">
+        <rect>
+         <x>0</x>
+         <y>452</y>
+         <width>1280</width>
+         <height>44</height>
+        </rect>
+       </property>
+       <property name="styleSheet">
+        <string notr="true">font-size: 30px; color: white;</string>
+       </property>
+       <property name="text">
+        <string>Discordia</string>
+       </property>
+       <property name="alignment">
+        <set>Qt::AlignmentFlag::AlignHCenter|Qt::AlignmentFlag::AlignTop</set>
+       </property>
+      </widget>
+      <widget class="QLabel" name="opcionSustentacion">
+       <property name="geometry">
+        <rect>
+         <x>0</x>
+         <y>494</y>
+         <width>1280</width>
+         <height>44</height>
+        </rect>
+       </property>
+       <property name="styleSheet">
+        <string notr="true">font-size: 30px; color: white;</string>
+       </property>
+       <property name="text">
+        <string>Sustentacion</string>
+       </property>
+       <property name="alignment">
+        <set>Qt::AlignmentFlag::AlignHCenter|Qt::AlignmentFlag::AlignTop</set>
+       </property>
+      </widget>
+     </widget>
+     <widget class="QWidget" name="menuControles">
+      <widget class="QLabel" name="panelControles">
+       <property name="geometry">
+        <rect>
+         <x>140</x>
+         <y>262</y>
+         <width>1000</width>
+         <height>440</height>
+        </rect>
+       </property>
+       <property name="pixmap">
+        <pixmap resource="menu.qrc">:/fondos/ui_controles.png</pixmap>
+       </property>
+       <property name="scaledContents">
+        <bool>true</bool>
+       </property>
+      </widget>
+      <widget class="QLabel" name="textoControles">
+       <property name="geometry">
+        <rect>
+         <x>209</x>
+         <y>339</y>
+         <width>862</width>
+         <height>340</height>
+        </rect>
+       </property>
+       <property name="styleSheet">
+        <string notr="true">font-size: 20px; color: rgb(250, 240, 215);</string>
+       </property>
+       <property name="text">
+        <string>Twilight (Medellín): WASD moverse, Espacio saltar, E teletransporte, Q analizar la última prueba.
+
+Applejack (Ciudad Perdida): A y D moverse, Espacio saltar, W agarrarse de la liana, Espacio soltarse, E lanzar manzanas, R lanzar el lazo.
+
+Menús: W y S para elegir, Enter para aceptar. Escenas: Enter avanza. Esc pausa o vuelve.
+
+Esc para volver</string>
+       </property>
+       <property name="alignment">
+        <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
+       </property>
+       <property name="wordWrap">
+        <bool>true</bool>
+       </property>
+      </widget>
+     </widget>
+    </widget>
+    <widget class="QLabel" name="placaTitulo">
+     <property name="geometry">
+      <rect>
+       <x>140</x>
+       <y>20</y>
+       <width>1000</width>
+       <height>230</height>
+      </rect>
+     </property>
+     <property name="pixmap">
+      <pixmap resource="menu.qrc">:/objetos/titulo_marco.png</pixmap>
+     </property>
+     <property name="scaledContents">
+      <bool>true</bool>
+     </property>
+    </widget>
+    <widget class="QLabel" name="titulo1">
+     <property name="geometry">
+      <rect>
+       <x>20</x>
+       <y>99</y>
+       <width>1280</width>
+       <height>60</height>
+      </rect>
+     </property>
+     <property name="styleSheet">
+      <string notr="true">font-size: 46px; color: rgb(255, 214, 92);</string>
+     </property>
+     <property name="text">
+      <string>RUMBO A LA</string>
+     </property>
+     <property name="alignment">
+      <set>Qt::AlignmentFlag::AlignHCenter|Qt::AlignmentFlag::AlignTop</set>
+     </property>
+    </widget>
+    <widget class="QLabel" name="titulo2">
+     <property name="geometry">
+      <rect>
+       <x>20</x>
+       <y>149</y>
+       <width>1280</width>
+       <height>60</height>
+      </rect>
+     </property>
+     <property name="styleSheet">
+      <string notr="true">font-size: 46px; color: rgb(255, 214, 92);</string>
+     </property>
+     <property name="text">
+      <string>CIUDAD PERDIDA</string>
+     </property>
+     <property name="alignment">
+      <set>Qt::AlignmentFlag::AlignHCenter|Qt::AlignmentFlag::AlignTop</set>
+     </property>
+    </widget>
+    <widget class="QLabel" name="subtitulo">
+     <property name="geometry">
+      <rect>
+       <x>330</x>
+       <y>258</y>
+       <width>620</width>
+       <height>45</height>
+      </rect>
+     </property>
+     <property name="styleSheet">
+      <string notr="true">font-size: 30px; color: rgb(250, 240, 215); border-image: url(:/fondos/ui_mensaje.png);</string>
+     </property>
+     <property name="text">
+      <string>El Asesinato de Pablo Escobar</string>
+     </property>
+     <property name="alignment">
+      <set>Qt::AlignmentFlag::AlignCenter</set>
+     </property>
+    </widget>
+    <widget class="QLabel" name="cursor">
+     <property name="geometry">
+      <rect>
+       <x>0</x>
+       <y>0</y>
+       <width>40</width>
+       <height>29</height>
+      </rect>
+     </property>
+     <property name="pixmap">
+      <pixmap resource="menu.qrc">:/objetos/icono_flecha.png</pixmap>
+     </property>
+     <property name="scaledContents">
+      <bool>true</bool>
+     </property>
+    </widget>
+   </widget>
+   <widget class="QGraphicsView" name="vista">
+    <property name="focusPolicy">
+     <enum>Qt::FocusPolicy::NoFocus</enum>
+    </property>
+    <property name="frameShape">
+     <enum>QFrame::Shape::NoFrame</enum>
+    </property>
+    <property name="verticalScrollBarPolicy">
+     <enum>Qt::ScrollBarPolicy::ScrollBarAlwaysOff</enum>
+    </property>
+    <property name="horizontalScrollBarPolicy">
+     <enum>Qt::ScrollBarPolicy::ScrollBarAlwaysOff</enum>
+    </property>
+    <property name="backgroundBrush">
+     <brush brushstyle="SolidPattern">
+      <color alpha="255">
+       <red>0</red>
+       <green>0</green>
+       <blue>0</blue>
+      </color>
+     </brush>
+    </property>
+    <property name="viewportUpdateMode">
+     <enum>QGraphicsView::ViewportUpdateMode::FullViewportUpdate</enum>
+    </property>
+    <property name="optimizationFlags">
+     <set>QGraphicsView::OptimizationFlag::DontAdjustForAntialiasing|QGraphicsView::OptimizationFlag::DontSavePainterState</set>
+    </property>
+   </widget>
+  </widget>
+  <widget class="QMenuBar" name="barraMenu">
+   <property name="geometry">
+    <rect>
+     <x>0</x>
+     <y>0</y>
+     <width>1280</width>
+     <height>17</height>
+    </rect>
+   </property>
+   <widget class="QMenu" name="menuJuego">
+    <property name="title">
+     <string>Juego</string>
+    </property>
+    <addaction name="accionMenu"/>
+    <addaction name="accionSalir"/>
+   </widget>
+   <addaction name="menuJuego"/>
+  </widget>
+  <widget class="QStatusBar" name="barraEstado"/>
+  <action name="accionMenu">
+   <property name="text">
+    <string>Menú principal</string>
+   </property>
+  </action>
+  <action name="accionSalir">
+   <property name="text">
+    <string>Salir</string>
+   </property>
+  </action>
+ </widget>
+ <resources>
+  <include location="menu.qrc"/>
+ </resources>
+ <connections>
+  <connection>
+   <sender>accionSalir</sender>
+   <signal>triggered()</signal>
+   <receiver>MainWindow</receiver>
+   <slot>close()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>20</x>
+     <y>20</y>
+    </hint>
+   </hints>
+  </connection>
+ </connections>
+</ui>

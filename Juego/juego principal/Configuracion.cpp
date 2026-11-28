@@ -60,7 +60,7 @@ Configuracion configuracionPara(int dificultad)
         c.velocidadPlataformas = 1.35;
         c.totems = 1;
     } else if (dificultad == SUSTENTACION) {
-        // Para mostrar el juego en la sustentacion: niveles cortos que se pasan en menos de 15 segundos
+        // Para mostrar el juego en la sustentacion con niveles faciles y cortos
         c.dificultad = SUSTENTACION;
         c.tiempoPortal = 20;
         c.esperaTeleport = 1.0;

@@ -21,7 +21,7 @@ Proyectil::Proyectil(const QString& imagen, double tamano, QPointF inicio, QPoin
 
 void Proyectil::actualizar(double dt)
 {
-    // x = x + vx*dt, y = y + vy*dt
+    // x = x + vx*dt  y = y + vy*dt
     setPos(x() + vx * dt, y() + vy * dt);
     tiempoVida += dt;
     if (tiempoVida > 4) {

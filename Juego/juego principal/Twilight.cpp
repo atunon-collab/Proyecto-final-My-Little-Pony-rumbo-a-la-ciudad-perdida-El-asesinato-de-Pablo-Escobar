@@ -1,11 +1,15 @@
 #include "Twilight.h"
+#include <algorithm>
 
 const double GRAVEDAD_SALTO = 1500;
 const double VELOCIDAD_SALTO = 520;
+// Twilight se deshace en luz en 10 cuadros y vuelve a aparecer en 8
+const double TIEMPO_DESAPARECER = 10 * DURACION_CUADRO;
+const double TIEMPO_APARECER = 8 * DURACION_CUADRO;
 
 Twilight::Twilight(const Configuracion& config)
     : Personaje(3, 210), magia(100), esperaTeleport(0), analizando(0), congelada(0),
-      esperaTeleportMax(config.esperaTeleport), efectoTeleport(0), inmuneCongelar(0), vz(0)
+      esperaTeleportMax(config.esperaTeleport), teleport(0), inmuneCongelar(0), vz(0)
 {
     agregarAnimacion("quieta", "twilight_quieta");
     agregarAnimacion("trote", "twilight_trote");
@@ -13,8 +17,18 @@ Twilight::Twilight(const Configuracion& config)
     agregarAnimacion("teleport", "twilight_teleport", false);
     agregarAnimacion("magia", "twilight_magia");
     agregarAnimacion("leer", "twilight_leer");
+    // De la tira de 60 cuadros solo sirven los 10 ultimos donde se ve el destello
+    Animacion& desaparecer = animaciones["teleport"];
+    desaparecer.derecha.erase(desaparecer.derecha.begin(), desaparecer.derecha.end() - 10);
+    desaparecer.izquierda.erase(desaparecer.izquierda.begin(), desaparecer.izquierda.end() - 10);
+    // Para aparecer se pasan al reves los primeros 8 porque los ultimos casi no se ven
+    Animacion aparecer = desaparecer;
+    aparecer.derecha.resize(8);
+    aparecer.izquierda.resize(8);
+    std::reverse(aparecer.derecha.begin(), aparecer.derecha.end());
+    std::reverse(aparecer.izquierda.begin(), aparecer.izquierda.end());
+    animaciones["aparecer"] = aparecer;
     definirCaja(34, 18, true);
-    crearSombra(60);
 }
 
 void Twilight::saltar()
@@ -31,8 +45,12 @@ void Twilight::actualizar(double dt)
     if (esperaTeleport > 0) {
         esperaTeleport -= dt;
     }
-    if (efectoTeleport > 0) {
-        efectoTeleport -= dt;
+    if (teleport > 0) {
+        // Cambia de lugar justo cuando ya no se ve
+        if (teleport > TIEMPO_APARECER && teleport - dt <= TIEMPO_APARECER) {
+            setPos(destinoTeleport);
+        }
+        teleport -= dt;
     }
     if (congelada > 0) {
         congelada -= dt;
@@ -46,7 +64,7 @@ void Twilight::actualizar(double dt)
     }
 
     if (altura > 0 || vz > 0) {
-        // vz = vz - g*dt ; z = z + vz*dt
+        // vz = vz - g*dt  z = z + vz*dt
         vz -= GRAVEDAD_SALTO * dt;
         double z = altura + vz * dt;
         if (z <= 0) {
@@ -56,8 +74,10 @@ void Twilight::actualizar(double dt)
         setAltura(z);
     }
 
-    if (efectoTeleport > 0) {
+    if (teleport > TIEMPO_APARECER) {
         ponerAnimacion("teleport");
+    } else if (teleport > 0) {
+        ponerAnimacion("aparecer");
     } else if (analizando > 0) {
         ponerAnimacion("leer");
     } else if (congelada > 0) {
@@ -78,14 +98,15 @@ void Twilight::actualizar(double dt)
 
 bool Twilight::puedeTeletransportarse() const
 {
-    return esperaTeleport <= 0 && magia >= 25 && congelada <= 0 && altura <= 0;
+    return esperaTeleport <= 0 && magia >= 25 && congelada <= 0 && altura <= 0 && teleport <= 0;
 }
 
-void Twilight::terminarTeletransporte()
+void Twilight::teletransportar(QPointF destino)
 {
     magia -= 25;
     esperaTeleport = esperaTeleportMax;
-    efectoTeleport = 0.5;
+    destinoTeleport = destino;
+    teleport = TIEMPO_DESAPARECER + TIEMPO_APARECER;
 }
 
 bool Twilight::congelar(double segundos)

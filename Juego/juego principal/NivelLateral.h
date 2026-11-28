@@ -6,7 +6,7 @@
 #include "MovimientoParabolico.h"
 #include <vector>
 
-// Nivel visto de lado, con gravedad y plataformas
+// Nivel visto de lado con gravedad y plataformas
 class NivelLateral : public Nivel
 {
 public:

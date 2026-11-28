@@ -10,7 +10,6 @@
 #include "Recursos.h"
 #include "Estilo.h"
 #include <QLineF>
-#include <QtMath>
 #include <QPen>
 
 const double ALTO_CIUDAD = 3600;
@@ -22,11 +21,10 @@ const double TIRO_VX = 420;
 const double TIRO_VY = -780;
 const double Y_CIMA = 600;
 const double Y_TEMPLO = 390;
-const double LIMITE_SUSTENTACION = 15;
 
 NivelCiudadPerdida::NivelCiudadPerdida(Juego* juego, MemoriaRelojero* memoria)
     : NivelLateral(juego, ANCHO_PANTALLA, ALTO_CIUDAD, GRAVEDAD), aj(nullptr), relojero(nullptr), maneiac(nullptr),
-      escalera(nullptr), fondo(nullptr), perchaActual(0), faseJefe(false), alturaMaxima(0), valorHud(-1), textoTiempo(nullptr), segundosHud(-1)
+      escalera(nullptr), fondo(nullptr), perchaActual(0), faseJefe(false), alturaMaxima(0), valorHud(-1)
 {
     cargar(memoria);
 }
@@ -73,10 +71,6 @@ void NivelCiudadPerdida::cargar(MemoriaRelojero* memoria)
         agregarPlataforma(d.x, d.y, d.ancho, d.alto, d.textura, d.tipo, d.fase);
     }
     escalera = agregarPlataforma(400, 1800, 240, 30, "plat_piedra");
-    if (config.dificultad == SUSTENTACION) {
-        // Rellena el hueco entre las dos cimas: en la sustentacion no hay como caerse
-        agregarPlataforma(580, Y_CIMA, 340, 60, "plat_piedra");
-    }
     escalera->setHabilitada(false);
 
     ObjetoFijo* muro = new ObjetoFijo(OBJ_MURO, "muro", QPointF(430, 2960), 84, 200);
@@ -123,7 +117,7 @@ void NivelCiudadPerdida::cargar(MemoriaRelojero* memoria)
     QPointF posicionesManzanas[] = { QPointF(1180, 3200), QPointF(460, 2640), QPointF(480, 1920), QPointF(1180, 1320) };
     int cantidadManzanas = qMin(4, qRound(3 * config.multObjetos));
     for (int i = 0; i < cantidadManzanas; i++) {
-        Item* manzana = new Item(ITEM_MANZANA, posicionesManzanas[i], false);
+        Item* manzana = new Item(posicionesManzanas[i]);
         agregarEntidad(manzana);
         manzanas.push_back(manzana);
     }
@@ -157,8 +151,7 @@ void NivelCiudadPerdida::cargar(MemoriaRelojero* memoria)
     }
 
     aj = new Applejack(GRAVEDAD);
-    // En la sustentacion Applejack empieza en la cima, frente al Relojero
-    aj->setPos(config.dificultad == SUSTENTACION ? QPointF(200, Y_CIMA) : QPointF(120, 3560));
+    aj->setPos(120, 3560);
     aj->setZValue(30);
     agregarEntidad(aj);
     puntoControl = aj->pos();
@@ -171,10 +164,6 @@ void NivelCiudadPerdida::cargar(MemoriaRelojero* memoria)
 
     crearCorazones(3, true);
     textoAltura = crearPlacaDerecha("icono_flecha");
-    if (config.dificultad == SUSTENTACION) {
-        iconoHud("icono_tiempo", 540, 12, 46);
-        textoTiempo = textoHud("", fuenteTexto(46), Qt::white, 594, 10);
-    }
     mostrarMensaje("¡Sube hasta el templo! E lanza manzanas | W liana | R lazo", 5);
     moverCamara(aj->pos());
 }
@@ -463,7 +452,7 @@ void NivelCiudadPerdida::actualizarRelojero(double dt)
         }
     }
     if (faseJefe && config.dificultad == SUSTENTACION) {
-        // En la sustentacion se queda en el centro del templo, donde se le puede pegar desde las dos cimas
+        // En la sustentacion se queda quieto en el centro del templo
         datos.disponible[HUIR] = false;
         datos.disponible[TELETRANSPORTE] = false;
     }
@@ -507,7 +496,7 @@ void NivelCiudadPerdida::ejecutarAccion(Accion accion)
 void NivelCiudadPerdida::teletransportarRelojero()
 {
     if (faseJefe) {
-        // Cambia de lado del templo; ir siempre al lado lejano lo dejaba donde el borde del templo tapa las manzanas
+        // Cambia de lado del templo para que siempre se le pueda pegar
         relojero->teletransportar(QPointF(relojero->x() < 640 ? 740 : 540, Y_TEMPLO));
         return;
     }
@@ -522,7 +511,7 @@ void NivelCiudadPerdida::teletransportarRelojero()
         }
     }
     if (mejor == perchaActual) {
-        // Sin percha al otro lado por encima: la mas lejana de Applejack
+        // Si no hay percha arriba al otro lado va a la mas lejana
         for (int i = 0; i < int(perchas.size()); i++) {
             if (QLineF(perchas[i], aj->pos()).length() > QLineF(perchas[mejor], aj->pos()).length()) {
                 mejor = i;
@@ -537,7 +526,7 @@ void NivelCiudadPerdida::empezarJefe()
 {
     faseJefe = true;
     relojero->teletransportar(QPointF(640, Y_TEMPLO));
-    // Las hachas cuidan los dos lugares desde donde se le pega al Relojero; en la sustentacion no estan
+    // Las hachas cuidan los lugares desde donde se le pega y en la sustentacion no salen
     if (config.dificultad != SUSTENTACION) {
         TrampaColgante* hacha1 = new TrampaColgante(QPointF(240, 0), 560, 40, "hacha", 70, 80, config.velocidadTrampas);
         TrampaColgante* hacha2 = new TrampaColgante(QPointF(1040, 0), 560, -40, "hacha", 70, 80, config.velocidadTrampas);
@@ -546,7 +535,7 @@ void NivelCiudadPerdida::empezarJefe()
         trampas.push_back(hacha1);
         trampas.push_back(hacha2);
     }
-    // La fuente no tiene corazones: se usan las mismas imagenes que las vidas de Applejack
+    // Las vidas del Relojero usan el mismo corazon de Applejack
     for (int i = 0; i < 3; i++) {
         vidasRelojero.push_back(iconoHud("corazon", 1110 + i * 32, 22, 28));
     }
@@ -598,10 +587,7 @@ void NivelCiudadPerdida::actualizar(double dt)
         fondo->setY(camara.top() - camara.top() / (ALTO_CIUDAD - ALTO_PANTALLA) * recorrido);
         actualizarHud();
         if (golpesAlRelojero >= 3) {
-            ganar(1000 + aj->getVida() * 300);
-        } else if (textoTiempo != nullptr && tiempoJuego >= LIMITE_SUSTENTACION) {
-            // En la sustentacion el nivel se completa aunque no se haya vencido al Relojero
-            ganar(golpesAlRelojero * 300);
+            ganar();
         }
     }
     terminarCuadro(dt);
@@ -610,14 +596,7 @@ void NivelCiudadPerdida::actualizar(double dt)
 void NivelCiudadPerdida::actualizarHud()
 {
     mostrarCorazones(aj->getVida());
-    if (textoTiempo != nullptr) {
-        int segundos = qMax(0, qCeil(LIMITE_SUSTENTACION - tiempoJuego));
-        if (segundos != segundosHud) {
-            segundosHud = segundos;
-            textoTiempo->setTexto("0:" + QString("%1").arg(segundos, 2, 10, QChar('0')));
-        }
-    }
-    // El texto solo se arma de nuevo cuando cambia el numero que muestra
+    // El texto solo se cambia cuando cambia el numero
     int porcentaje = qBound(0, int(100 * (ALTO_CIUDAD - aj->y()) / (ALTO_CIUDAD - Y_CIMA)), 100);
     int valor = faseJefe ? 1000 + golpesAlRelojero : porcentaje;
     if (valor == valorHud) {
@@ -625,11 +604,11 @@ void NivelCiudadPerdida::actualizarHud()
     }
     valorHud = valor;
     if (faseJefe) {
-        textoAltura->setTexto("Relojero");
+        textoAltura->setPlainText("Relojero");
         for (int i = 0; i < int(vidasRelojero.size()); i++) {
             vidasRelojero[i]->setOpacity(i < int(vidasRelojero.size()) - golpesAlRelojero ? 1.0 : 0.2);
         }
     } else {
-        textoAltura->setTexto("Altura " + QString::number(porcentaje) + "%");
+        textoAltura->setPlainText("Altura " + QString::number(porcentaje) + "%");
     }
 }

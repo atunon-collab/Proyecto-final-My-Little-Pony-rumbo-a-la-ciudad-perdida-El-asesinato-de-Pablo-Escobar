@@ -5,7 +5,7 @@
 #include "TiposAgente.h"
 #include "Configuracion.h"
 
-// El Relojero, el agente que aprende con la tabla Q
+// El Relojero es el agente que aprende con la tabla Q
 class Relojero : public Personaje
 {
 public:

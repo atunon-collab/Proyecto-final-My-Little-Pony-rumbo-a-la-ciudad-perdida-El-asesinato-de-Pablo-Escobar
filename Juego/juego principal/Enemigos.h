@@ -3,7 +3,7 @@
 
 #include "Personaje.h"
 
-// Secuaz que camina de lado a lado en una terraza
+// Secuaz que camina de un lado a otro en una terraza
 class Patrullero : public Personaje
 {
 public:
@@ -15,7 +15,7 @@ private:
     double xMaximo;
 };
 
-// Mane-iac, la mini jefa
+// Mane-iac es la mini jefa
 class ManeIac : public Personaje
 {
 public:

@@ -52,7 +52,7 @@ bool NivelLateral::moverConGravedad(Entidad* entidad, MovimientoParabolico& movi
     bool enSuelo = false;
     debajo = nullptr;
     entidad->setY(nueva.y());
-    // La caja se calcula una vez y solo se recalcula cuando un choque mueve a la entidad
+    // La caja solo se vuelve a calcular cuando un choque mueve la entidad
     QRectF caja = entidad->getCaja();
     for (Plataforma* p : plataformas) {
         if (p->esSolida() && apoyarOChocar(entidad, movimiento, p->getRect(), caja)) {

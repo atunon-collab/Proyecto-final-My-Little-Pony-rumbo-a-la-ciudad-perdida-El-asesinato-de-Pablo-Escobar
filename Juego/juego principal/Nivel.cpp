@@ -9,6 +9,7 @@
 #include <QPen>
 #include <QBrush>
 #include <QRandomGenerator>
+#include <QTransform>
 
 const int NIVEL_JUGANDO = 0;
 const int NIVEL_PAUSA = 1;
@@ -22,7 +23,7 @@ Nivel::Nivel(Juego* juego, double anchoMundo, double altoMundo)
 {
     escena->setSceneRect(0, 0, anchoMundo, altoMundo);
 
-    // Todo el HUD cuelga de esta capa: cada cuadro se mueve solo ella con la camara
+    // Todo el HUD va en esta capa y solo ella se mueve con la camara
     capaHud = new QGraphicsRectItem();
     capaHud->setFlag(QGraphicsItem::ItemHasNoContents);
     capaHud->setZValue(1000);
@@ -32,7 +33,7 @@ Nivel::Nivel(Juego* juego, double anchoMundo, double altoMundo)
     agregarHud(bannerMensaje, 90, 128);
     bannerMensaje->setZValue(1300);
     bannerMensaje->setVisible(false);
-    textoMensaje = agregarTextoBorde("", fuenteTexto(26), CREMA, 0, 0, 3);
+    textoMensaje = agregarTexto("", fuenteTexto(26), CREMA, 0, 0);
     agregarHud(textoMensaje, 0, 0);
     textoMensaje->setZValue(1301);
 
@@ -41,11 +42,15 @@ Nivel::Nivel(Juego* juego, double anchoMundo, double altoMundo)
     panelPausa->setZValue(1500);
     panelPausa->setVisible(false);
     for (int i = 0; i < 4; i++) {
-        TextoBorde* linea = agregarTextoBorde("", fuenteTexto(i == 0 ? 40 : 28), CREMA, 0, 0, 3);
+        QGraphicsTextItem* linea = agregarTexto("", fuenteTexto(i == 0 ? 40 : 28), i == 0 ? DORADO : CREMA, 0, 0);
         agregarHud(linea, 0, 0);
         linea->setZValue(1501);
         lineasPanel.push_back(linea);
     }
+    cursorPausa = escena->addPixmap(cargarImagen(":/objetos/icono_flecha.png", 40, 30));
+    agregarHud(cursorPausa, 0, 0);
+    cursorPausa->setZValue(1501);
+    cursorPausa->setVisible(false);
 }
 
 bool Nivel::enCurso() const
@@ -100,15 +105,26 @@ void Nivel::moverCamara(QPointF centro)
     if (x > anchoMundo - ANCHO_PANTALLA) x = anchoMundo - ANCHO_PANTALLA;
     if (y > altoMundo - ALTO_PANTALLA) y = altoMundo - ALTO_PANTALLA;
     camara = QRectF(x, y, ANCHO_PANTALLA, ALTO_PANTALLA);
-    // Se compara con la vista y no con la camara anterior: Juego reinicia la vista al crear el nivel
     if (juego->getVista()->sceneRect() != camara) {
         juego->getVista()->setSceneRect(camara);
     }
 }
 
+void Nivel::verMapaCompleto()
+{
+    // El mapa entra entero a lo alto y quedan franjas negras a los lados
+    double escala = ALTO_PANTALLA / altoMundo;
+    double anchoVisible = ANCHO_PANTALLA / escala;
+    camara = QRectF((anchoMundo - anchoVisible) / 2, 0, anchoVisible, altoMundo);
+    juego->getVista()->setTransform(QTransform::fromScale(escala, escala));
+    juego->getVista()->setSceneRect(camara);
+    // El HUD se agranda lo mismo que se achica el mapa para que se vea igual
+    capaHud->setScale(1 / escala);
+}
+
 void Nivel::agregarHud(QGraphicsItem* item, double x, double y)
 {
-    // Las posiciones del HUD quedan relativas a la esquina de la pantalla
+    // El HUD se ubica desde la esquina de la pantalla
     item->setParentItem(capaHud);
     item->setPos(x, y);
     if (item->zValue() < 1000) {
@@ -116,9 +132,9 @@ void Nivel::agregarHud(QGraphicsItem* item, double x, double y)
     }
 }
 
-TextoBorde* Nivel::textoHud(const QString& texto, const QFont& fuente, const QColor& color, double x, double y)
+QGraphicsTextItem* Nivel::textoHud(const QString& texto, const QFont& fuente, const QColor& color, double x, double y)
 {
-    TextoBorde* item = agregarTextoBorde(texto, fuente, color, 0, 0, 3);
+    QGraphicsTextItem* item = agregarTexto(texto, fuente, color, 0, 0);
     agregarHud(item, x, y);
     item->setZValue(1010);
     return item;
@@ -150,7 +166,7 @@ QGraphicsRectItem* Nivel::barraConIcono(const QString& icono, double y, const QC
     return barra;
 }
 
-TextoBorde* Nivel::crearPlacaDerecha(const QString& icono)
+QGraphicsTextItem* Nivel::crearPlacaDerecha(const QString& icono)
 {
     QGraphicsPixmapItem* placa = escena->addPixmap(cargarImagen(":/fondos/ui_hud_chico.png"));
     agregarHud(placa, 908, 8);
@@ -186,7 +202,7 @@ void Nivel::mostrarCorazones(int vida)
 
 void Nivel::mostrarMensaje(const QString& texto, double segundos)
 {
-    textoMensaje->setTexto(texto);
+    textoMensaje->setPlainText(texto);
     QPointF centro = textoMensaje->boundingRect().center();
     textoMensaje->setPos(ANCHO_PANTALLA / 2.0 - centro.x(), 168 - centro.y());
     bool dosLineas = texto.contains("\n");
@@ -198,7 +214,7 @@ void Nivel::mostrarMensaje(const QString& texto, double segundos)
 
 void Nivel::ocultarMensaje()
 {
-    textoMensaje->setTexto("");
+    textoMensaje->setPlainText("");
     bannerMensaje->setVisible(false);
     tiempoMensaje = 0;
 }
@@ -208,9 +224,8 @@ double Nivel::azar(double minimo, double maximo)
     return minimo + QRandomGenerator::global()->generateDouble() * (maximo - minimo);
 }
 
-void Nivel::ganar(int puntos)
+void Nivel::ganar()
 {
-    juego->puntaje += puntos;
     juego->getSonido()->efecto("victoria");
     estado = NIVEL_GANANDO;
     tiempoEstado = 2.0;
@@ -221,21 +236,24 @@ void Nivel::perder(const QString& motivo)
 {
     estado = NIVEL_PERDIDO;
     juego->getSonido()->efecto("golpe");
-    // El aviso de arriba tapaba el borde del panel
+    // El aviso de arriba tapaba el panel
     ocultarMensaje();
     panelPausa->setVisible(true);
-    mostrarPanel(motivo, "El Relojero recuerda lo que aprendió de ti.", "Enter: reintentar", "Esc: menú", -1);
-    lineasPanel[0]->setColor(QColor(255, 107, 107));
+    mostrarPanel(motivo, "El Relojero recuerda lo que aprendió.", "Enter: reintentar", "Esc: menú", -1);
 }
 
 void Nivel::mostrarPanel(const QString& titulo, const QString& linea1, const QString& linea2, const QString& linea3, int resaltada)
 {
     QString textos[4] = { titulo, linea1, linea2, linea3 };
     for (int i = 0; i < 4; i++) {
-        lineasPanel[i]->setTexto(textos[i]);
-        lineasPanel[i]->setColor(i == 0 || i == resaltada ? DORADO : CREMA);
+        lineasPanel[i]->setPlainText(textos[i]);
         double centroX = lineasPanel[i]->boundingRect().center().x();
         lineasPanel[i]->setPos(ANCHO_PANTALLA / 2.0 - centroX, 225 + i * 60 + (i > 0 ? 20 : 0));
+    }
+    // La flecha marca la opcion elegida
+    cursorPausa->setVisible(resaltada > 0);
+    if (resaltada > 0) {
+        cursorPausa->setPos(lineasPanel[resaltada]->x() - 55, lineasPanel[resaltada]->y() + 4);
     }
 }
 
