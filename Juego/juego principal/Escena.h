@@ -1,7 +1,6 @@
 #ifndef ESCENA_H
 #define ESCENA_H
 
-#include "Estilo.h"
 #include "Pantalla.h"
 #include "Entidad.h"
 #include <vector>
@@ -60,7 +59,7 @@ private:
     DatosEscena datos;
     std::vector<Figura*> figuras;
     int linea;
-    TextoBorde* textoNombre;
+    QGraphicsTextItem* textoNombre;
     QGraphicsTextItem* textoDialogo;
 
     void empezarLinea();

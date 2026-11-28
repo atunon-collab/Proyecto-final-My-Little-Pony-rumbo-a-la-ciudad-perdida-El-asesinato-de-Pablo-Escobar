@@ -3,7 +3,7 @@
 
 #include "Entidad.h"
 
-// Entidad con vida, velocidad y un momento de invulnerabilidad despues de cada golpe
+// Entidad con vida y velocidad que queda invulnerable un rato despues de cada golpe
 class Personaje : public Entidad
 {
 public:

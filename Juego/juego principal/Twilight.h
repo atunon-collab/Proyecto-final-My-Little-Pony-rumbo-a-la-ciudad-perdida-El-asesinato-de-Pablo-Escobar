@@ -4,7 +4,7 @@
 #include "Personaje.h"
 #include "Configuracion.h"
 
-// Protagonista del nivel de Medellin (vista desde arriba)
+// Protagonista del nivel de Medellin vista desde arriba
 class Twilight : public Personaje
 {
 public:
@@ -14,7 +14,8 @@ public:
     void saltar();
     bool estaEnElAire() const { return altura > 0; }
     bool puedeTeletransportarse() const;
-    void terminarTeletransporte();
+    void teletransportar(QPointF destino);
+    bool estaTeletransportando() const { return teleport > 0; }
     bool congelar(double segundos);
 
     double magia;
@@ -24,7 +25,8 @@ public:
 
 private:
     double esperaTeleportMax;
-    double efectoTeleport;
+    double teleport;
+    QPointF destinoTeleport;
     double inmuneCongelar;
     double vz;
 };

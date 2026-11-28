@@ -22,7 +22,7 @@ void AnomaliaTemporal::actualizar(double dt)
 
 QPointF AnomaliaTemporal::empujeTangente() const
 {
-    // tangente al circulo: (-sen, cos)
+    // La tangente al circulo es -sen y cos
     double sentido = giro.getOmega() > 0 ? 1 : -1;
     return QPointF(-qSin(giro.getAngulo()), qCos(giro.getAngulo())) * sentido;
 }

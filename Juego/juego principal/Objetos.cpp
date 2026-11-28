@@ -63,7 +63,7 @@ void Plataforma::actualizar(double dt)
         }
     } else if (tipo == PLAT_ECO) {
         double ciclo = 4.0 / velocidad;
-        // fmod da el resto en un solo paso; el bucle anterior daba mas vueltas cuanto mas se jugaba
+        // fmod da el momento del ciclo de una vez
         double momento = std::fmod(tiempo + fase, ciclo);
         double visible = 2.5 / velocidad;
         solida = momento < visible;
@@ -85,22 +85,14 @@ Techo::Techo(double x, double y, double ancho, double alto, const QString& image
     if (!imagen.isEmpty()) {
         QPixmap tablas = cargarImagen(":/objetos/" + imagen + ".png").scaled(int(ancho), int(alto), Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
         setPixmap(tablas);
-        QGraphicsRectItem* sombraPuente = new QGraphicsRectItem(8, 10, ancho, alto, this);
-        sombraPuente->setBrush(QColor(0, 0, 0, 90));
-        sombraPuente->setPen(Qt::NoPen);
-        sombraPuente->setFlag(QGraphicsItem::ItemStacksBehindParent);
     }
     setZValue(1);
 }
 
-Item::Item(TipoItem tipo, QPointF posicion, bool cenital)
+Item::Item(QPointF posicion)
 {
-    QString archivo = tipo == ITEM_CRISTAL ? "cristal" : "manzana";
-    ponerImagen(cargarImagen(":/objetos/" + archivo + ".png", 38, 38), true);
+    ponerImagen(cargarImagen(":/objetos/manzana.png", 38, 38), true);
     definirCaja(56, 56, false);
-    if (cenital) {
-        crearSombra(28);
-    }
     setPos(posicion);
     setAltura(5);
     setZValue(15);
@@ -111,7 +103,6 @@ Prueba::Prueba(int indice, const QString& imagen, QPointF posicion)
 {
     ponerImagen(cargarImagen(":/objetos/" + imagen + ".png", 44, 44), true);
     definirCaja(64, 64, false);
-    crearSombra(34);
     setPos(posicion);
     setAltura(6);
     setZValue(15);
@@ -121,9 +112,7 @@ ObjetoFijo::ObjetoFijo(TipoObjeto tipo, const QString& imagen, QPointF posicion,
     : encendido(false), golpes(0), temblor(0), posicionOriginal(posicion)
 {
     ponerImagen(cargarImagen(":/objetos/" + imagen + ".png", int(ancho), int(alto)), desdePies);
-    if (tipo == OBJ_OBSTACULO) {
-        definirCaja(ancho * 0.8, alto * 0.45, desdePies);
-    } else if (tipo == OBJ_PINCHOS) {
+    if (tipo == OBJ_PINCHOS) {
         definirCaja(ancho * 0.9, alto * 0.6, desdePies);
     } else {
         definirCaja(ancho * 0.85, alto * 0.9, desdePies);

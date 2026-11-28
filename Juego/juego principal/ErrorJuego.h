@@ -3,7 +3,7 @@
 
 #include <QString>
 
-// Excepcion propia del juego 
+// Excepcion propia del juego
 class ErrorJuego
 {
 public:

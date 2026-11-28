@@ -31,7 +31,7 @@ Escena::Escena(Juego* juego, const DatosEscena& datos)
         figuras.push_back(figura);
     }
     agregarMarco("ui_dialogo", 40, 535);
-    textoNombre = agregarTextoBorde("", fuenteTexto(20), DORADO, 82, 593, 3);
+    textoNombre = agregarTexto("", fuenteTexto(20), DORADO, 82, 593);
     textoDialogo = agregarTexto("", fuenteTexto(22), CREMA, 76, 613, 1110);
     agregarTexto("Enter continuar | Esc saltar", fuenteTexto(15), QColor(170, 170, 200), 950, 591);
     if (!datos.musica.isEmpty()) {
@@ -43,7 +43,7 @@ Escena::Escena(Juego* juego, const DatosEscena& datos)
 void Escena::empezarLinea()
 {
     const LineaDialogo& actual = datos.lineas[linea];
-    textoNombre->setTexto(actual.hablante);
+    textoNombre->setPlainText(actual.hablante);
     textoDialogo->setPlainText(actual.texto);
     if (actual.actor >= 0 && actual.actor < int(figuras.size())) {
         Figura* figura = figuras[actual.actor];

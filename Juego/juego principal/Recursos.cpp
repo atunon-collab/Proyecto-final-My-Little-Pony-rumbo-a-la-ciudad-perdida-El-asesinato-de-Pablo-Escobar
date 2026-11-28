@@ -6,7 +6,7 @@
 
 static std::map<QString, QPixmap> imagenesCargadas;
 
-// Cada tira se corta una sola vez; las siguientes entidades con el mismo sprite reusan los cuadros
+// Cada tira se corta una vez y las demas entidades reusan los cuadros
 struct TiraCargada
 {
     std::vector<QPixmap> derecha;
@@ -40,7 +40,7 @@ QPixmap cargarImagen(const QString& ruta)
 
 QPixmap cargarImagen(const QString& ruta, int ancho, int alto)
 {
-    // Se guarda ya escalada: los efectos y proyectiles piden la misma imagen muchas veces durante el juego
+    // Se guarda ya escalada porque se pide muchas veces
     QString clave = ruta + "@" + QString::number(ancho) + "x" + QString::number(alto);
     auto encontrada = imagenesCargadas.find(clave);
     if (encontrada != imagenesCargadas.end()) {
@@ -53,7 +53,7 @@ QPixmap cargarImagen(const QString& ruta, int ancho, int alto)
 
 QPixmap cargarImagenAlto(const QString& ruta, int alto)
 {
-    // Para las texturas de las plataformas: pocas imagenes y pocas alturas que se repiten mucho
+    // Para las texturas de las plataformas
     QString clave = ruta + "@alto" + QString::number(alto);
     auto encontrada = imagenesCargadas.find(clave);
     if (encontrada != imagenesCargadas.end()) {

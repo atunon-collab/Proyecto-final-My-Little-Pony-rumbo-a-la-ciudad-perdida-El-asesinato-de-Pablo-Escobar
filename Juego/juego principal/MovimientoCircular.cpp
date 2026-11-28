@@ -14,6 +14,6 @@ void MovimientoCircular::actualizar(double dt)
 
 QPointF MovimientoCircular::posicion() const
 {
-    // x = xc + r*cos(angulo), y = yc + r*sen(angulo)
+    // x = xc + r*cos(angulo)  y = yc + r*sen(angulo)
     return QPointF(centro.x() + radio * qCos(angulo), centro.y() + radio * qSin(angulo));
 }

@@ -44,13 +44,11 @@ private:
     double alto;
 };
 
-enum TipoItem { ITEM_CRISTAL, ITEM_MANZANA };
-
-// Cristal o manzana para recoger
+// Manzana para recoger
 class Item : public Entidad
 {
 public:
-    Item(TipoItem tipo, QPointF posicion, bool cenital);
+    Item(QPointF posicion);
 };
 
 // Prueba del crimen
@@ -64,7 +62,7 @@ private:
     int indice;
 };
 
-enum TipoObjeto { OBJ_OBSTACULO, OBJ_TOTEM, OBJ_PINCHOS, OBJ_GANCHO, OBJ_MURO, OBJ_DECORADO };
+enum TipoObjeto { OBJ_TOTEM, OBJ_PINCHOS, OBJ_GANCHO, OBJ_MURO, OBJ_DECORADO };
 
 // Objeto quieto del escenario
 class ObjetoFijo : public Entidad

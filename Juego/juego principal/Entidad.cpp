@@ -9,7 +9,7 @@ Entidad::Entidad()
     caja = new QGraphicsRectItem(this);
     caja->setPen(Qt::NoPen);
     caja->setBrush(Qt::NoBrush);
-    // La caja es invisible: asi Qt no la tiene en cuenta al pintar
+    // La caja no se ve asi que Qt no la pinta
     caja->setFlag(QGraphicsItem::ItemHasNoContents);
 }
 
@@ -18,7 +18,7 @@ bool Entidad::colisionaCon(const Entidad* otra) const
     if (otra == nullptr || !otra->activa || !activa) {
         return false;
     }
-    // Sin rotacion las dos cajas son rectangulos rectos y basta con ver si se cruzan
+    // Si nada esta rotado basta con ver si las cajas se cruzan
     if (rotation() == 0 && otra->rotation() == 0) {
         return getCaja().intersects(otra->getCaja());
     }
@@ -72,7 +72,7 @@ void Entidad::ponerAnimacion(const QString& nombre)
         return;
     }
     animacionActual = nombre;
-    // Se guarda la animacion para no buscarla por nombre en cada cuadro
+    // Se guarda la animacion para no buscarla en cada cuadro
     actual = &encontrada->second;
     cuadro = 0;
     tiempoCuadro = 0;
@@ -109,21 +109,13 @@ void Entidad::setAltura(double z)
     mostrarCuadro();
 }
 
-void Entidad::crearSombra(double ancho)
-{
-    QGraphicsEllipseItem* sombra = new QGraphicsEllipseItem(-ancho / 2, -ancho / 6, ancho, ancho / 3, this);
-    sombra->setBrush(QColor(0, 0, 0, 90));
-    sombra->setPen(Qt::NoPen);
-    sombra->setFlag(QGraphicsItem::ItemStacksBehindParent);
-}
-
 void Entidad::mostrarCuadro()
 {
     if (actual == nullptr) {
         return;
     }
     const QPixmap& imagen = haciaDerecha ? actual->derecha[cuadro] : actual->izquierda[cuadro];
-    // setPixmap siempre recalcula y repinta; si es la misma imagen (cuadro repetido o solo cambio la altura) se evita
+    // Solo se cambia la imagen si es otra porque setPixmap repinta todo
     if (pixmap().cacheKey() != imagen.cacheKey()) {
         setPixmap(imagen);
     }

@@ -14,9 +14,8 @@ class TrampaColgante;
 class Patrullero;
 class ManeIac;
 class Item;
-class TextoBorde;
 
-// Nivel 2: la Ciudad Perdida
+// Nivel 2 en la Ciudad Perdida
 class NivelCiudadPerdida : public NivelLateral
 {
 public:
@@ -49,10 +48,8 @@ private:
     QPointF ultimoSeguro;
     double alturaMaxima;
     int valorHud;
-    TextoBorde* textoAltura;
+    QGraphicsTextItem* textoAltura;
     std::vector<QGraphicsPixmapItem*> vidasRelojero;
-    TextoBorde* textoTiempo;
-    int segundosHud;
 
     void cargar(MemoriaRelojero* memoria);
     void moverApplejack(double dt);

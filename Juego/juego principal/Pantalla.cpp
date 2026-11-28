@@ -9,7 +9,7 @@ Pantalla::Pantalla(Juego* juego)
 {
     escena = new QGraphicsScene(0, 0, ANCHO_PANTALLA, ALTO_PANTALLA);
     escena->setBackgroundBrush(Qt::black);
-    // Casi todo se mueve en cada cuadro: sin indice Qt no tiene que reordenar un arbol en cada movimiento
+    // Casi todo se mueve asi que no se usa indice y Qt no reordena nada
     escena->setItemIndexMethod(QGraphicsScene::NoIndex);
 }
 
@@ -48,15 +48,6 @@ QGraphicsTextItem* Pantalla::agregarTexto(const QString& texto, const QFont& fue
     if (ancho > 0) {
         item->setTextWidth(ancho);
     }
-    item->setZValue(1000);
-    return item;
-}
-
-TextoBorde* Pantalla::agregarTextoBorde(const QString& texto, const QFont& fuente, const QColor& color, double x, double y, double grosor)
-{
-    TextoBorde* item = new TextoBorde(texto, fuente, color, grosor);
-    escena->addItem(item);
-    item->setPos(x, y);
     item->setZValue(1000);
     return item;
 }
